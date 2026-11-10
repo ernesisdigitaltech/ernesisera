@@ -2,18 +2,22 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { Lock, LogOut, RefreshCw } from "lucide-react";
+import { Lock, LogOut, RefreshCw, Plus, FolderOpen, Image as ImageIcon } from "lucide-react";
 import Button from "@/components/ui/Button";
+import ImageUploader from "@/components/admin/ImageUploader";
+import PageCreator from "@/components/admin/PageCreator";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [isAuthed, setIsAuthed] = useState(false);
+  const [activeTab, setActiveTab] = useState("requests");
+  
   const [requests, setRequests] = useState([]);
   const [students, setStudents] = useState([]);
+  const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Check session storage on load
   useEffect(() => {
     if (typeof window !== "undefined" && sessionStorage.getItem("ernesisera_admin") === "yes") {
       setIsAuthed(true);
@@ -23,8 +27,6 @@ export default function AdminPage() {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    // Note: this is a simple client-side check, not secure auth.
-    // We add Supabase Auth in Phase 8.
     if (password === process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
       sessionStorage.setItem("ernesisera_admin", "yes");
       setIsAuthed(true);
@@ -38,8 +40,10 @@ export default function AdminPage() {
     setLoading(true);
     const { data: proj } = await supabase.from("project_requests").select("*").order("created_at", { ascending: false });
     const { data: stud } = await supabase.from("student_requests").select("*").order("created_at", { ascending: false });
+    const { data: pageData } = await supabase.from("industry_pages").select("*").order("created_at", { ascending: false });
     setRequests(proj || []);
     setStudents(stud || []);
+    setPages(pageData || []);
     setLoading(false);
   };
 
@@ -57,14 +61,14 @@ export default function AdminPage() {
             <Lock size={32} />
           </div>
           <h1 className="text-2xl font-bold text-ink mb-2">Admin Access</h1>
-          <p className="text-slate-500 mb-8 text-sm">Enter your password to view requests.</p>
+          <p className="text-slate-500 mb-8 text-sm">Enter your password to manage the site.</p>
           <form onSubmit={handleLogin} className="space-y-4">
             <input
               type="password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError(""); }}
               placeholder="Password"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 outline-none"
             />
             {error && <p className="text-red-600 text-sm">{error}</p>}
             <Button type="submit" variant="primary" className="w-full py-3">Unlock</Button>
@@ -77,10 +81,12 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-surface py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center mb-8">
+        
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-ink">Admin Dashboard</h1>
-            <p className="text-slate-500 text-sm">All form submissions from your site.</p>
+            <p className="text-slate-500 text-sm">Manage requests, pages, and site images.</p>
           </div>
           <div className="flex gap-3">
             <button onClick={fetchData} className="p-2 rounded-lg bg-white border border-slate-200 hover:border-primary/50">
@@ -92,45 +98,106 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Project Requests */}
-        <section className="mb-12">
-          <h2 className="text-xl font-bold text-ink mb-4">Project Requests ({requests.length})</h2>
-          {requests.length === 0 ? (
-            <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No project requests yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {requests.map((r) => (
-                <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200">
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-bold text-ink">{r.name} <span className="text-slate-400 text-sm font-normal">— {r.email}</span></h3>
-                    <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full uppercase font-semibold">{r.project_type}</span>
-                  </div>
-                  <p className="text-sm text-slate-600 mb-2"><strong>Phone:</strong> {r.phone} {r.business_name && <>— <strong>Business:</strong> {r.business_name}</>}</p>
-                  <p className="text-sm text-slate-600 mb-2"><strong>Problem:</strong> {r.problem}</p>
-                  <p className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        {/* Tabs */}
+        <div className="flex gap-4 mb-8 border-b border-slate-200 overflow-x-auto">
+          <button onClick={() => setActiveTab("requests")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "requests" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            Client Requests
+          </button>
+          <button onClick={() => setActiveTab("pages")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "pages" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            Industry Pages ({pages.length})
+          </button>
+          <button onClick={() => setActiveTab("create-page")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "create-page" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            <Plus size={16} /> New Page
+          </button>
+          <button onClick={() => setActiveTab("images")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            <ImageIcon size={16} /> Upload Image
+          </button>
+        </div>
 
-        {/* Student Requests */}
-        <section>
-          <h2 className="text-xl font-bold text-ink mb-4">Student Requests ({students.length})</h2>
-          {students.length === 0 ? (
-            <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No student requests yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {students.map((s) => (
-                <div key={s.id} className="bg-white p-6 rounded-xl border border-slate-200">
-                  <h3 className="font-bold text-ink">{s.name} <span className="text-slate-400 text-sm font-normal">— {s.email}</span></h3>
-                  <p className="text-sm text-slate-600 mt-2"><strong>Dept:</strong> {s.department} — <strong>Topic:</strong> {s.topic || "Custom"}</p>
-                  <p className="text-xs text-slate-400 mt-2">{new Date(s.created_at).toLocaleString()}</p>
+        {/* IMAGES TAB */}
+        {activeTab === "images" && (
+          <div className="max-w-2xl">
+            <ImageUploader />
+            <p className="text-sm text-slate-500 mt-4">
+              Upload any image (JPEG, PNG) here. Copy the generated URL and paste it into any page or the "New Page" form to use it.
+            </p>
+          </div>
+        )}
+
+        {/* NEW PAGE TAB */}
+        {activeTab === "create-page" && (
+          <div className="max-w-3xl">
+            <PageCreator />
+          </div>
+        )}
+
+        {/* PAGES TAB */}
+        {activeTab === "pages" && (
+          <div>
+            <h2 className="text-xl font-bold text-ink mb-4">Published Pages</h2>
+            {pages.length === 0 ? (
+              <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No pages created yet. Go to "New Page" to start.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {pages.map((p) => (
+                  <a key={p.id} href={`/solutions/${p.slug}`} target="_blank" className="bg-white p-6 rounded-xl border border-slate-200 hover:border-primary/50 transition-colors group">
+                    <div className="flex items-center gap-2 mb-2">
+                      <FolderOpen size={16} className="text-primary" />
+                      <span className="text-xs font-semibold text-slate-400 uppercase">{p.category}</span>
+                    </div>
+                    <h3 className="font-bold text-ink mb-1 group-hover:text-primary">{p.headline}</h3>
+                    <p className="text-xs text-slate-500 font-mono">/solutions/{p.slug}</p>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* REQUESTS TAB */}
+        {activeTab === "requests" && (
+          <>
+            <section className="mb-12">
+              <h2 className="text-xl font-bold text-ink mb-4">Project Requests ({requests.length})</h2>
+              {requests.length === 0 ? (
+                <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No project requests yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {requests.map((r) => (
+                    <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-ink">{r.name} <span className="text-slate-400 text-sm font-normal">— {r.email}</span></h3>
+                        <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full uppercase font-semibold">{r.project_type}</span>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-2"><strong>Phone:</strong> {r.phone} {r.business_name && <>— <strong>Business:</strong> {r.business_name}</>}</p>
+                      <p className="text-sm text-slate-600 mb-2"><strong>Budget:</strong> {r.budget} — <strong>Timeline:</strong> {r.timeline}</p>
+                      <p className="text-sm text-slate-600 mb-2"><strong>Problem:</strong> {r.problem}</p>
+                      <p className="text-xs text-slate-400">{new Date(r.created_at).toLocaleString()}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
+              )}
+            </section>
+
+            <section>
+              <h2 className="text-xl font-bold text-ink mb-4">Student Requests ({students.length})</h2>
+              {students.length === 0 ? (
+                <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No student requests yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {students.map((s) => (
+                    <div key={s.id} className="bg-white p-6 rounded-xl border border-slate-200">
+                      <h3 className="font-bold text-ink">{s.name} <span className="text-slate-400 text-sm font-normal">— {s.email}</span></h3>
+                      <p className="text-sm text-slate-600 mt-2"><strong>Dept:</strong> {s.department} — <strong>Topic:</strong> {s.topic || "Custom"}</p>
+                      <p className="text-sm text-slate-600 mt-1"><strong>Budget:</strong> {s.budget} — <strong>Deadline:</strong> {s.deadline || "Not set"}</p>
+                      <p className="text-xs text-slate-400 mt-2">{new Date(s.created_at).toLocaleString()}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </div>
   );
