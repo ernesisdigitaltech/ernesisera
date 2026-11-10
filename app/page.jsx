@@ -3,8 +3,16 @@ import WhyUs from "@/components/home/WhyUs";
 import HomeCTA from "@/components/home/HomeCTA";
 import ServiceCard from "@/components/ServiceCard";
 import Reveal from "@/components/Reveal";
-import { Code2, LayoutDashboard, ShoppingCart, School, Church, Wrench, Briefcase, GraduationCap } from "lucide-react";
 import Link from "next/link";
+import { articles } from "@/lib/articles";
+import { 
+  Code2, 
+  LayoutDashboard, 
+  ShoppingCart, 
+  School, 
+  Church, 
+  GraduationCap 
+} from "lucide-react";
 
 export default function Home() {
   const topServices = [
@@ -18,9 +26,10 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
+      {/* 1. Hero Section */}
       <Hero />
       
-      {/* Services Preview */}
+      {/* 2. Services Preview */}
       <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -45,21 +54,52 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 3. Why Choose Us */}
       <WhyUs />
       
-      {/* Featured Projects Placeholder */}
+      {/* 4. Latest Insights (Blog Preview) */}
       <section className="py-24 bg-white border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-ink mb-4">Recent Work</h2>
-            <p className="text-slate-600 mb-12">Real solutions for real businesses.</p>
-            <div className="p-12 border-2 border-dashed border-slate-200 rounded-2xl bg-surface text-slate-400">
-              Portfolio case studies coming soon...
+            <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+              <div>
+                <h2 className="font-display text-3xl md:text-4xl font-bold text-ink mb-4">Latest Insights</h2>
+                <p className="text-slate-600 max-w-2xl">Technology advice and pricing guides for Nigerian businesses.</p>
+              </div>
+              <Link href="/insights" className="text-primary font-semibold hover:underline">
+                View all articles &rarr;
+              </Link>
             </div>
           </Reveal>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* We map through just the first 2 articles here */}
+            {articles.slice(0, 2).map((article, i) => (
+              <Reveal key={article.slug} delay={i * 0.1}>
+                <Link 
+                  href={`/insights/${article.slug}`}
+                  className="group block h-full p-8 bg-surface rounded-2xl border border-slate-200 hover:shadow-md transition-all duration-300"
+                >
+                  <div className="text-xs font-bold text-primary mb-3 uppercase tracking-wider">
+                    {article.category}
+                  </div>
+                  <h3 className="text-xl font-bold text-ink mb-3 group-hover:text-primary transition-colors">
+                    {article.title}
+                  </h3>
+                  <p className="text-slate-600 text-sm mb-6 line-clamp-2">
+                    {article.excerpt}
+                  </p>
+                  <div className="text-sm font-medium text-primary flex items-center group-hover:translate-x-1 transition-transform">
+                    Read Article &rarr;
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
+      {/* 5. Call to Action */}
       <HomeCTA />
     </div>
   );
