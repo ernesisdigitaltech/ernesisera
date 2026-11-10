@@ -73,11 +73,10 @@ export default function Home() {
           </Reveal>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* We map through just the first 2 articles here */}
             {articles.slice(0, 2).map((article, i) => (
               <Reveal key={article.slug} delay={i * 0.1}>
                 <Link 
-                  href={`/insights/${article.slug}`}
+                  href={"/insights/" + article.slug}
                   className="group block h-full p-8 bg-surface rounded-2xl border border-slate-200 hover:shadow-md transition-all duration-300"
                 >
                   <div className="text-xs font-bold text-primary mb-3 uppercase tracking-wider">

@@ -24,7 +24,7 @@ export default function InsightsPage() {
           {articles.map((article, i) => (
             <Reveal key={article.slug} delay={i * 0.1}>
               <Link 
-                href={\`/insights/\${article.slug}\`}
+                href={"/insights/" + article.slug}
                 className="group block h-full p-8 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-glow hover:border-primary/30 transition-all duration-300"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-primary mb-4">

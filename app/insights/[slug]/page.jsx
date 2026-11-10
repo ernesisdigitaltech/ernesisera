@@ -11,7 +11,7 @@ export function generateMetadata({ params }) {
   if (!article) return { title: "Article Not Found" };
   
   return {
-    title: \`\${article.title} | Ernesisera\`,
+    title: article.title + " | Ernesisera",
     description: article.excerpt,
   };
 }
