@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { Loader2, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { Loader2, Plus, Trash2, CheckCircle2, Link as LinkIcon, Image as ImageIcon } from "lucide-react";
 import Button from "@/components/ui/Button";
-import ImageUploader from "./ImageUploader";
 
 export default function PageCreator({ existingPage, onCancelEdit }) {
   const [saving, setSaving] = useState(false);
@@ -67,14 +66,12 @@ export default function PageCreator({ existingPage, onCancelEdit }) {
     let error;
     
     if (existingPage) {
-      // Update existing page
       const { error: updateError } = await supabase
         .from("industry_pages")
         .update(payload)
         .eq("id", existingPage.id);
       error = updateError;
     } else {
-      // Insert new page
       const { error: insertError } = await supabase
         .from("industry_pages")
         .insert([payload]);
@@ -164,13 +161,44 @@ export default function PageCreator({ existingPage, onCancelEdit }) {
         </div>
       </div>
 
-      {/* Image */}
-      <div>
-        <h3 className="font-bold text-lg text-ink mb-3">2. Hero Image</h3>
-        <ImageUploader 
-          currentImage={formData.image_url} 
-          onUploadComplete={(url) => setFormData({ ...formData, image_url: url })} 
-        />
+      {/* Image URL Section */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200">
+        <h3 className="font-bold text-lg text-ink mb-4 flex items-center gap-2">
+          <ImageIcon size={20} className="text-primary" /> 2. Hero Image
+        </h3>
+        <div>
+          <label className="text-sm font-medium text-ink block mb-1">Image URL</label>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <LinkIcon size={16} className="text-slate-400" />
+            </div>
+            <input 
+              name="image_url" 
+              value={formData.image_url} 
+              onChange={handleChange} 
+              placeholder="https://images.unsplash.com/photo-..." 
+              className="w-full pl-10 pr-3 py-2 rounded-lg border border-slate-300 text-sm" 
+            />
+          </div>
+          <p className="text-xs text-slate-500 mt-1">
+            Paste the link from the "Upload Image" tab, or any external image URL.
+          </p>
+        </div>
+
+        {/* Live Image Preview */}
+        {formData.image_url && (
+          <div className="mt-4 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative h-48">
+            <img 
+              src={formData.image_url} 
+              alt="Preview" 
+              className="w-full h-full object-cover"
+              onError={(e) => { e.target.src = "https://via.placeholder.com/800x400?text=Invalid+Image+URL" }}
+            />
+            <div className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+              Preview
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Pains */}
