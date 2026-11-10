@@ -2,6 +2,7 @@ import Hero from "@/components/home/Hero";
 import WhyUs from "@/components/home/WhyUs";
 import HomeCTA from "@/components/home/HomeCTA";
 import ServiceCard from "@/components/ServiceCard";
+import Estimator from "@/components/Estimator";
 import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import { articles } from "@/lib/articles";
@@ -26,7 +27,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      {/* 1. Hero Section */}
+      {/* 1. Hero Section (Updated with empathetic copy) */}
       <Hero />
       
       {/* 2. Services Preview */}
@@ -54,10 +55,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Why Choose Us */}
+      {/* 3. Interactive Estimator Section */}
+      <section className="py-24 bg-white border-t border-slate-100">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="text-center mb-12">
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-ink mb-4">How Much Will It Cost?</h2>
+              <p className="text-slate-600 max-w-2xl mx-auto">Use our interactive estimator to get a ballpark figure for your project instantly.</p>
+            </div>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <Estimator />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 4. Why Choose Us (Updated for trust & ownership) */}
       <WhyUs />
       
-      {/* 4. Latest Insights (Blog Preview) */}
+      {/* 5. Latest Insights (Blog Preview) */}
       <section className="py-24 bg-white border-t border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -98,7 +114,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Call to Action */}
+      {/* 6. Call to Action */}
       <HomeCTA />
     </div>
   );

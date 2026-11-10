@@ -3,9 +3,9 @@ import { ShieldCheck, Zap, HeartHandshake } from "lucide-react";
 
 export default function WhyUs() {
   const features = [
-    { icon: <Zap size={28} />, title: "Fast & Reliable", desc: "We build high-performance solutions optimized for speed and reliability." },
-    { icon: <ShieldCheck size={28} />, title: "Secure by Default", desc: "Your business data and user information are always protected." },
-    { icon: <HeartHandshake size={28} />, title: "Dedicated Support", desc: "We don't just build and leave. We support you as your business grows." },
+    { icon: <Zap size={28} />, title: "Built for Speed", desc: "We don't just build websites. We build high-performance systems optimized for your users." },
+    { icon: <ShieldCheck size={28} />, title: "100% Code Ownership", desc: "Unlike SaaS platforms, everything we build belongs to you. No monthly user fees." },
+    { icon: <HeartHandshake size={28} />, title: "Transparent Process", desc: "We agree on a written scope, timeline, and cost before writing a single line of code." },
   ];
 
   return (

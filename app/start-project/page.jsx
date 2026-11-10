@@ -1,15 +1,166 @@
-import Reveal from "@/components/Reveal";
+"use client";
 
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Reveal from "@/components/Reveal";
+import Button from "@/components/ui/Button";
+import { Send, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+
+// We separate the form logic to handle searchParams in Next.js App Router
+function ProjectForm() {
+  const searchParams = useSearchParams();
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  
+  // State for form fields
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    businessName: "",
+    projectType: "",
+    problem: "",
+    budget: "",
+    timeline: "",
+  });
+
+  // Pre-fill from Estimator if URL params exist
+  useEffect(() => {
+    const type = searchParams.get("type");
+    const features = searchParams.get("features");
+    
+    if (type || features) {
+      setFormData((prev) => ({
+        ...prev,
+        projectType: type || "",
+        problem: features ? `I need these features: ${features.replace(/,/g, ", ")}. My specific problem is: ` : "",
+      }));
+    }
+  }, [searchParams]);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // In Phase 7, we will send this data to Supabase here.
+    console.log("Form Submitted:", formData);
+    setIsSubmitted(true);
+  };
+
+  if (isSubmitted) {
+    return (
+      <div className="bg-white p-10 md:p-16 rounded-3xl shadow-xl border border-slate-200 text-center max-w-2xl mx-auto">
+        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+          <CheckCircle2 size={40} />
+        </div>
+        <h2 className="text-3xl font-bold text-ink mb-4">Request Received!</h2>
+        <p className="text-slate-600 mb-8">
+          Thank you, {formData.name}. We have received your project details and will review them shortly. Expect an email from us within 24 hours.
+        </p>
+        <Button href="/" variant="primary">Return to Homepage</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-200">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        
+        {/* Contact Info */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Full Name *</label>
+            <input required name="name" value={formData.name} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" placeholder="John Doe" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Email Address *</label>
+            <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" placeholder="john@example.com" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Phone / WhatsApp *</label>
+            <input required name="phone" value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" placeholder="080 1234 5678" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Business Name (Optional)</label>
+            <input name="businessName" value={formData.businessName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" placeholder="Your Company Ltd" />
+          </div>
+        </div>
+
+        {/* Project Details */}
+        <div>
+          <label className="block text-sm font-medium text-ink mb-2">What are you building? *</label>
+          <select required name="projectType" value={formData.projectType} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all bg-white">
+            <option value="">Select project type...</option>
+            <option value="website">Business Website</option>
+            <option value="ecommerce">E-commerce Store</option>
+            <option value="school">School Management System</option>
+            <option value="church">Church Management Platform</option>
+            <option value="custom">Custom Web Application</option>
+            <option value="final-year">Final Year Project</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-ink mb-2">What problem are you trying to solve? *</label>
+          <textarea required name="problem" value={formData.problem} onChange={handleChange} rows="4" className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" placeholder="Describe your current process, pain points, or what you need this system to do..."></textarea>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Estimated Budget</label>
+            <select name="budget" value={formData.budget} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all bg-white">
+              <option value="">Select budget...</option>
+              <option value="under-200k">Under ₦200,000</option>
+              <option value="200k-500k">₦200,000 - ₦500,000</option>
+              <option value="500k-1m">₦500,000 - ₦1,000,000</option>
+              <option value="over-1m">Over ₦1,000,000</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-ink mb-2">Preferred Timeline</label>
+            <select name="timeline" value={formData.timeline} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all bg-white">
+              <option value="">Select timeline...</option>
+              <option value="urgent">Urgent (1-2 weeks)</option>
+              <option value="standard">Standard (3-6 weeks)</option>
+              <option value="flexible">Flexible (2+ months)</option>
+            </select>
+          </div>
+        </div>
+
+        <Button type="submit" variant="primary" className="w-full py-4 text-lg mt-4 shadow-glow">
+          Submit Project Request <Send className="ml-2 w-5 h-5" />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+// Main Page Component
 export default function StartProjectPage() {
   return (
-    <div className="py-24 max-w-3xl mx-auto px-4 min-h-screen text-center">
-      <Reveal>
-        <h1 className="font-display text-4xl font-bold text-ink mb-4">Start a Project</h1>
-        <p className="text-slate-600 mb-12">Project request form and cost estimator coming in Phase 4.</p>
-        <div className="p-16 border-2 border-dashed border-slate-200 rounded-2xl bg-surface text-slate-400">
-          Form Under Construction
-        </div>
-      </Reveal>
+    <div className="bg-surface min-h-screen py-20">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <Reveal>
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <h1 className="font-display text-4xl md:text-5xl font-bold text-ink mb-4">Start a Project</h1>
+            <p className="text-lg text-slate-600">
+              Tell us what you need. Fill out the form below and we will get back to you with a custom quote and timeline within 24 hours.
+            </p>
+          </div>
+        </Reveal>
+
+        {/* Suspense is required by Next.js when using useSearchParams in a client component */}
+        <Suspense fallback={<div className="text-center text-slate-500">Loading form...</div>}>
+          <Reveal delay={0.1}>
+            <ProjectForm />
+          </Reveal>
+        </Suspense>
+      </div>
     </div>
   );
 }
