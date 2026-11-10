@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { solutionsData } from "@/lib/solutions";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 
-export const revalidate = 60;
+// Revalidate every 10 seconds so admin updates show up quickly
+export const revalidate = 10; 
 
 export async function getPageData(slug) {
   const { data } = await supabase
@@ -30,11 +30,6 @@ export async function getPageData(slug) {
     };
   }
 
-  // Fallback to hardcoded data if not found in database
-  if (solutionsData[slug]) {
-    return { ...solutionsData[slug], slug };
-  }
-
   return null;
 }
 
@@ -48,14 +43,16 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function SolutionPage({ params }) {
-  const data = await getPageData(params.slug);
+  // Await params for Next.js 15 compatibility
+  const resolvedParams = await params;
+  const data = await getPageData(resolvedParams.slug);
 
   if (!data) notFound();
 
   return (
     <div className="bg-surface min-h-screen">
       
-      {/* Hero */}
+      {/* 1. Dark Hero Section */}
       <section className="bg-ink pt-24 pb-48 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/20 blur-[120px] rounded-full pointer-events-none"></div>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10 text-center">
@@ -69,14 +66,14 @@ export default async function SolutionPage({ params }) {
             <p className="text-lg md:text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
               {data.subheadline}
             </p>
-            <Button href={"/start-project?type=" + params.slug} variant="accent" className="px-8 py-4 text-lg">
+            <Button href={"/start-project?type=" + data.slug} variant="accent" className="px-8 py-4 text-lg">
               Start Your Project
             </Button>
           </Reveal>
         </div>
       </section>
 
-      {/* Image */}
+      {/* 2. Floating Image Section */}
       {data.image && (
         <section className="relative max-w-5xl mx-auto px-4 sm:px-6 -mt-32 z-20 mb-20">
           <Reveal delay={0.2}>
@@ -87,7 +84,7 @@ export default async function SolutionPage({ params }) {
         </section>
       )}
 
-      {/* The Problem */}
+      {/* 3. The Problem */}
       <section className="pb-24 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <Reveal>
@@ -108,7 +105,7 @@ export default async function SolutionPage({ params }) {
         </div>
       </section>
 
-      {/* The Solution */}
+      {/* 4. The Solution */}
       <section className="py-24 bg-surface border-y border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -131,7 +128,7 @@ export default async function SolutionPage({ params }) {
         </div>
       </section>
 
-      {/* FAQs */}
+      {/* 5. FAQs */}
       <section className="py-24 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <Reveal>
@@ -152,7 +149,7 @@ export default async function SolutionPage({ params }) {
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* 6. Final CTA */}
       <section className="py-24 bg-primary relative overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
           <Reveal>
@@ -162,7 +159,7 @@ export default async function SolutionPage({ params }) {
             <p className="text-xl text-white/80 mb-10">
               Let's build a system that helps your business grow.
             </p>
-            <Button href={"/start-project?type=" + params.slug} variant="accent" className="px-10 py-4 text-lg">
+            <Button href={"/start-project?type=" + data.slug} variant="accent" className="px-10 py-4 text-lg">
               Talk to us about your business
             </Button>
           </Reveal>
