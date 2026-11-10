@@ -32,13 +32,22 @@ function ProjectForm() {
       setFormData((prev) => ({
         ...prev,
         projectType: type || "",
+        // If they came from the estimator with features, pre-fill the textarea
         problem: features ? `I need these features: ${features.replace(/,/g, ", ")}. My specific problem is: ` : "",
       }));
     }
   }, [searchParams]);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    
+    // If they change the project type, reset the budget field
+    // so they don't accidentally submit a business budget for a student project
+    if (name === "projectType") {
+      setFormData({ ...formData, [name]: value, budget: "" });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -46,7 +55,6 @@ function ProjectForm() {
     setIsLoading(true);
     setError("");
 
-    // Insert into Supabase
     const { error: dbError } = await supabase
       .from("project_requests")
       .insert([
@@ -71,6 +79,32 @@ function ProjectForm() {
 
     setIsSubmitted(true);
     setIsLoading(false);
+  };
+
+  // Dynamic Budget Options
+  const renderBudgetOptions = () => {
+    if (formData.projectType === "final-year") {
+      return (
+        <>
+          <option value="">Select package...</option>
+          <option value="30k">Source Code Only (₦30,000)</option>
+          <option value="60k">Code + Documentation (₦60,000)</option>
+          <option value="100k">Complete Package (₦100,000)</option>
+          <option value="custom">Custom / Not Sure</option>
+        </>
+      );
+    }
+    
+    // Default business budgets
+    return (
+      <>
+        <option value="">Select budget...</option>
+        <option value="under-200k">Under ₦200,000</option>
+        <option value="200k-500k">₦200,000 - ₦500,000</option>
+        <option value="500k-1m">₦500,000 - ₦1,000,000</option>
+        <option value="over-1m">Over ₦1,000,000</option>
+      </>
+    );
   };
 
   if (isSubmitted) {
@@ -136,11 +170,8 @@ function ProjectForm() {
           <div>
             <label className="block text-sm font-medium text-ink mb-2">Estimated Budget</label>
             <select name="budget" value={formData.budget} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all bg-white">
-              <option value="">Select budget...</option>
-              <option value="under-200k">Under ₦200,000</option>
-              <option value="200k-500k">₦200,000 - ₦500,000</option>
-              <option value="500k-1m">₦500,000 - ₦1,000,000</option>
-              <option value="over-1m">Over ₦1,000,000</option>
+              {/* Renders dynamic options based on projectType */}
+              {renderBudgetOptions()}
             </select>
           </div>
           <div>
