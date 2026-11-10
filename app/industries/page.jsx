@@ -14,12 +14,12 @@ const industryCategories = [
     icon: <ShoppingBag size={32} />,
     sectors: [
       { name: "Retail & E-Commerce", link: "/solutions/retail-ecommerce" },
-      { name: "Restaurants & QSR" }, 
-      { name: "Hospitality & Short-Lets" }, 
-      { name: "Real Estate" }, 
-      { name: "Automotive" }, 
-      { name: "Events & Weddings" }, 
-      { name: "Media & Entertainment" }
+      { name: "Restaurants & QSR", link: "/solutions/restaurants-qsr" }, 
+      { name: "Hospitality & Short-Lets", link: "/solutions/hospitality-short-lets" }, 
+      { name: "Real Estate", link: "/solutions/real-estate" }, 
+      { name: "Automotive", link: "/solutions/automotive" }, 
+      { name: "Events & Weddings", link: "/solutions/events-weddings" }, 
+      { name: "Media & Entertainment", link: "/solutions/media-entertainment" }
     ]
   },
   {
@@ -27,11 +27,11 @@ const industryCategories = [
     desc: "Thoughtful systems for care, learning, and the services people rely on.",
     icon: <Stethoscope size={32} />,
     sectors: [
-      { name: "Healthcare & Clinics" }, 
-      { name: "Education & EdTech" }, 
-      { name: "Fitness, Beauty & Wellness" }, 
-      { name: "Professional Services" }, 
-      { name: "Insurance" }
+      { name: "Healthcare & Clinics", link: "/solutions/healthcare" }, 
+      { name: "Education & EdTech", link: "/solutions/education" }, 
+      { name: "Fitness, Beauty & Wellness", link: "/solutions/fitness-wellness" }, 
+      { name: "Professional Services", link: "/solutions/professional-services" }, 
+      { name: "Insurance", link: "/solutions/insurance" }
     ]
   },
   {
@@ -39,11 +39,11 @@ const industryCategories = [
     desc: "Connect the people, resources, and information that keep your business moving.",
     icon: <Factory size={32} />,
     sectors: [
-      { name: "Logistics & Supply Chain" }, 
-      { name: "Manufacturing" }, 
-      { name: "Construction & Engineering" }, 
-      { name: "Agriculture & Agritech" }, 
-      { name: "Financial Services & Fintech" }
+      { name: "Logistics & Supply Chain", link: "/solutions/logistics" }, 
+      { name: "Manufacturing", link: "/solutions/manufacturing" }, 
+      { name: "Construction & Engineering", link: "/solutions/construction" }, 
+      { name: "Agriculture & Agritech", link: "/solutions/agriculture" }, 
+      { name: "Financial Services & Fintech", link: "/solutions/fintech" }
     ]
   },
   {
@@ -51,8 +51,8 @@ const industryCategories = [
     desc: "Make essential services easier to access, manage, and deliver.",
     icon: <HeartHandshake size={32} />,
     sectors: [
-      { name: "Government & Public Sector" }, 
-      { name: "NGOs & Non-Profits" }, 
+      { name: "Government & Public Sector", link: "/solutions/government" }, 
+      { name: "NGOs & Non-Profits", link: "/solutions/ngos" }, 
       { name: "Churches & Religious Organizations", link: "/solutions/church-management" }
     ]
   }
