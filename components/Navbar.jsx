@@ -10,6 +10,7 @@ export default function Navbar() {
 
   const links = [
     { name: "Services", href: "/services" },
+    { name: "Industries", href: "/industries" },
     { name: "Projects", href: "/projects" },
     { name: "Insights", href: "/insights" },
     { name: "Final Year", href: "/final-year" },
