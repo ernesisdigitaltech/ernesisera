@@ -1,7 +1,6 @@
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
-import { BookOpen, Code2, FileText, CheckCircle2, ShieldCheck, GraduationCap } from "lucide-react";
-import Link from "next/link";
+import { Code2, FileText, ShieldCheck, GraduationCap } from "lucide-react";
 
 export const metadata = {
   title: "Final Year Projects | Ernesisera",
@@ -40,7 +39,8 @@ export default function FinalYearPage() {
               We provide working source code, high-quality Chapter 1-5 documentation, and defense prep for all departments. Get your project done in days, not months.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button href="/start-project?type=final-year" variant="accent" className="px-8 py-4 text-lg">
+              {/* UPDATED LINK HERE */}
+              <Button href="/final-year/request" variant="accent" className="px-8 py-4 text-lg">
                 Request a Project
               </Button>
               <Button href="#packages" variant="outline" className="px-8 py-4 text-lg text-white border-white hover:bg-white hover:text-ink">
@@ -120,12 +120,13 @@ export default function FinalYearPage() {
                   <ul className="space-y-3 mb-8 flex-grow">
                     {pkg.features.map((feat, j) => (
                       <li key={j} className="flex items-start gap-2 text-sm text-slate-700">
-                        <CheckCircle2 size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
+                        <ShieldCheck size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
                         {feat}
                       </li>
                     ))}
                   </ul>
-                  <Button href={"/start-project?type=final-year"} variant={i === 1 ? "primary" : "outline"} className="w-full">
+                  {/* UPDATED LINK HERE */}
+                  <Button href="/final-year/request" variant={i === 1 ? "primary" : "outline"} className="w-full">
                     Select {pkg.title}
                   </Button>
                 </div>
