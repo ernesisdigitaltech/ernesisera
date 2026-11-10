@@ -2,17 +2,17 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
-import { Send, CheckCircle2 } from "lucide-react";
-import Link from "next/link";
+import { Send, CheckCircle2, Loader2 } from "lucide-react";
 
-// We separate the form logic to handle searchParams in Next.js App Router
 function ProjectForm() {
   const searchParams = useSearchParams();
   const [isSubmitted, setIsSubmitted] = useState(false);
-  
-  // State for form fields
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -24,7 +24,6 @@ function ProjectForm() {
     timeline: "",
   });
 
-  // Pre-fill from Estimator if URL params exist
   useEffect(() => {
     const type = searchParams.get("type");
     const features = searchParams.get("features");
@@ -42,11 +41,36 @@ function ProjectForm() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // In Phase 7, we will send this data to Supabase here.
-    console.log("Form Submitted:", formData);
+    setIsLoading(true);
+    setError("");
+
+    // Insert into Supabase
+    const { error: dbError } = await supabase
+      .from("project_requests")
+      .insert([
+        {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          business_name: formData.businessName || null,
+          project_type: formData.projectType,
+          problem: formData.problem,
+          budget: formData.budget || null,
+          timeline: formData.timeline || null,
+        },
+      ]);
+
+    if (dbError) {
+      console.error(dbError);
+      setError("Something went wrong. Please try again or contact us on WhatsApp.");
+      setIsLoading(false);
+      return;
+    }
+
     setIsSubmitted(true);
+    setIsLoading(false);
   };
 
   if (isSubmitted) {
@@ -68,7 +92,6 @@ function ProjectForm() {
     <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-200">
       <form onSubmit={handleSubmit} className="space-y-6">
         
-        {/* Contact Info */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-ink mb-2">Full Name *</label>
@@ -91,7 +114,6 @@ function ProjectForm() {
           </div>
         </div>
 
-        {/* Project Details */}
         <div>
           <label className="block text-sm font-medium text-ink mb-2">What are you building? *</label>
           <select required name="projectType" value={formData.projectType} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all bg-white">
@@ -132,15 +154,20 @@ function ProjectForm() {
           </div>
         </div>
 
-        <Button type="submit" variant="primary" className="w-full py-4 text-lg mt-4 shadow-glow">
-          Submit Project Request <Send className="ml-2 w-5 h-5" />
+        {error && (
+          <div className="p-4 bg-red-50 text-red-700 rounded-xl text-sm border border-red-200">
+            {error}
+          </div>
+        )}
+
+        <Button type="submit" variant="primary" className="w-full py-4 text-lg mt-4 shadow-glow" disabled={isLoading}>
+          {isLoading ? <><Loader2 className="animate-spin mr-2 w-5 h-5" /> Submitting...</> : <>Submit Project Request <Send className="ml-2 w-5 h-5" /></>}
         </Button>
       </form>
     </div>
   );
 }
 
-// Main Page Component
 export default function StartProjectPage() {
   return (
     <div className="bg-surface min-h-screen py-20">
@@ -154,7 +181,6 @@ export default function StartProjectPage() {
           </div>
         </Reveal>
 
-        {/* Suspense is required by Next.js when using useSearchParams in a client component */}
         <Suspense fallback={<div className="text-center text-slate-500">Loading form...</div>}>
           <Reveal delay={0.1}>
             <ProjectForm />
