@@ -131,7 +131,7 @@ export default function AdminPage() {
           <div className="max-w-2xl">
             <ImageUploader />
             <p className="text-sm text-slate-500 mt-4">
-              Upload any image (JPEG, PNG) here. Copy the generated URL and paste it into any page or the "New Page" form to use it.
+              Upload any image (JPEG, PNG) here. It will generate a link you can copy and use anywhere on the site.
             </p>
           </div>
         )}

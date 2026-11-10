@@ -167,12 +167,10 @@ export default function PageCreator({ existingPage, onCancelEdit }) {
       {/* Image */}
       <div>
         <h3 className="font-bold text-lg text-ink mb-3">2. Hero Image</h3>
-        <ImageUploader onUploadComplete={(url) => setFormData({ ...formData, image_url: url })} />
-        {formData.image_url && (
-          <p className="text-xs text-green-700 mt-2">
-            ✅ Image attached: <span className="font-mono truncate">{formData.image_url}</span>
-          </p>
-        )}
+        <ImageUploader 
+          currentImage={formData.image_url} 
+          onUploadComplete={(url) => setFormData({ ...formData, image_url: url })} 
+        />
       </div>
 
       {/* Pains */}
