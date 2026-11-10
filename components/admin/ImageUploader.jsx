@@ -12,6 +12,7 @@ export default function ImageUploader({ currentImage, onUploadComplete }) {
 
   const handleUpload = async (e) => {
     e.preventDefault();
+    e.stopPropagation(); // <--- ADD THIS LINE
     if (!file) return;
     setUploading(true);
 
