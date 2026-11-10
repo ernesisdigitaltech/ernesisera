@@ -2,19 +2,20 @@
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { Upload, CheckCircle2, Loader2, Image as ImageIcon } from "lucide-react";
+import { Upload, Copy, CheckCircle2, Loader2, Image as ImageIcon } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-export default function ImageUploader({ currentImage, onUploadComplete }) {
+export default function ImageUploader() {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(currentImage || "");
+  const [uploadedUrl, setUploadedUrl] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    e.stopPropagation(); // <--- ADD THIS LINE
     if (!file) return;
     setUploading(true);
+    setUploadedUrl("");
 
     const fileExt = file.name.split(".").pop();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
@@ -33,13 +34,15 @@ export default function ImageUploader({ currentImage, onUploadComplete }) {
       .from("site-images")
       .getPublicUrl(fileName);
 
-    const newUrl = publicUrlData.publicUrl;
-    setPreviewUrl(newUrl);
+    setUploadedUrl(publicUrlData.publicUrl);
     setUploading(false);
     setFile(null);
-    
-    // Pass the URL back to the form instantly
-    if (onUploadComplete) onUploadComplete(newUrl);
+  };
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(uploadedUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -48,19 +51,8 @@ export default function ImageUploader({ currentImage, onUploadComplete }) {
         <div className="p-2 bg-primary/10 text-primary rounded-lg">
           <ImageIcon size={22} />
         </div>
-        <h2 className="text-lg font-bold text-ink">Hero Image</h2>
+        <h2 className="text-lg font-bold text-ink">Upload Image</h2>
       </div>
-
-      {/* Image Preview */}
-      {previewUrl && (
-        <div className="mb-6 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-          <img 
-            src={previewUrl} 
-            alt="Preview" 
-            className="w-full h-48 object-cover"
-          />
-        </div>
-      )}
 
       <form onSubmit={handleUpload} className="space-y-3">
         <input
@@ -81,11 +73,33 @@ export default function ImageUploader({ currentImage, onUploadComplete }) {
             </>
           ) : (
             <>
-              <Upload className="mr-2 w-4 h-4" /> Upload & Set Image
+              <Upload className="mr-2 w-4 h-4" /> Upload to Supabase
             </>
           )}
         </Button>
       </form>
+
+      {uploadedUrl && (
+        <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-xl">
+          <p className="text-xs font-semibold text-green-800 mb-2 flex items-center gap-1.5">
+            <CheckCircle2 size={14} /> Upload successful. Copy this URL:
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              readOnly
+              value={uploadedUrl}
+              className="w-full px-2 py-1.5 bg-white rounded text-xs text-slate-600 border border-green-300"
+            />
+            <button
+              type="button"
+              onClick={copyToClipboard}
+              className="p-1.5 bg-green-600 text-white rounded hover:bg-green-700 shrink-0"
+            >
+              {copied ? <CheckCircle2 size={14} /> : <Copy size={14} />}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
