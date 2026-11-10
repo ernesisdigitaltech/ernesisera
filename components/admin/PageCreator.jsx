@@ -33,7 +33,7 @@ export default function PageCreator() {
     setSaving(true);
 
     const payload = {
-      slug: formData.slug.toLowerCase().replace(/\s+/g, "-"),
+      slug: formData.slug.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
       category: formData.category,
       headline: formData.headline,
       subheadline: formData.subheadline,
