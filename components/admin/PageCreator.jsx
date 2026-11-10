@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { Loader2, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploader from "./ImageUploader";
 
-export default function PageCreator() {
+export default function PageCreator({ existingPage, onCancelEdit }) {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -23,6 +23,25 @@ export default function PageCreator() {
   const [pains, setPains] = useState([""]);
   const [solutions, setSolutions] = useState([{ title: "", desc: "" }]);
   const [faqs, setFaqs] = useState([{ q: "", a: "" }]);
+
+  // Load existing data if editing
+  useEffect(() => {
+    if (existingPage) {
+      setFormData({
+        slug: existingPage.slug,
+        category: existingPage.category,
+        headline: existingPage.headline,
+        subheadline: existingPage.subheadline,
+        image_url: existingPage.image_url || "",
+        problem_heading: existingPage.problem_heading,
+        solution_heading: existingPage.solution_heading,
+      });
+      setPains(existingPage.pains || [""]);
+      setSolutions(existingPage.solutions || [{ title: "", desc: "" }]);
+      setFaqs(existingPage.faqs || [{ q: "", a: "" }]);
+      setSuccess(false);
+    }
+  }, [existingPage]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -45,7 +64,22 @@ export default function PageCreator() {
       faqs: faqs.filter((f) => f.q.trim() !== ""),
     };
 
-    const { error } = await supabase.from("industry_pages").insert([payload]);
+    let error;
+    
+    if (existingPage) {
+      // Update existing page
+      const { error: updateError } = await supabase
+        .from("industry_pages")
+        .update(payload)
+        .eq("id", existingPage.id);
+      error = updateError;
+    } else {
+      // Insert new page
+      const { error: insertError } = await supabase
+        .from("industry_pages")
+        .insert([payload]);
+      error = insertError;
+    }
 
     if (error) {
       alert("Error: " + error.message);
@@ -61,9 +95,9 @@ export default function PageCreator() {
     return (
       <div className="bg-green-50 border border-green-200 p-8 rounded-2xl text-center">
         <CheckCircle2 className="mx-auto text-green-600 mb-4" size={48} />
-        <h3 className="text-xl font-bold text-ink mb-2">Page Published!</h3>
+        <h3 className="text-xl font-bold text-ink mb-2">{existingPage ? "Page Updated!" : "Page Published!"}</h3>
         <p className="text-slate-600 mb-4 text-sm">
-          Your new page is live at:
+          Your page is live at:
         </p>
         <a
           href={`/solutions/${formData.slug}`}
@@ -76,17 +110,21 @@ export default function PageCreator() {
           <Button
             onClick={() => {
               setSuccess(false);
-              setFormData({
-                slug: "", category: "", headline: "", subheadline: "",
-                image_url: "", problem_heading: "", solution_heading: "",
-              });
-              setPains([""]);
-              setSolutions([{ title: "", desc: "" }]);
-              setFaqs([{ q: "", a: "" }]);
+              if (onCancelEdit) {
+                onCancelEdit();
+              } else {
+                setFormData({
+                  slug: "", category: "", headline: "", subheadline: "",
+                  image_url: "", problem_heading: "", solution_heading: "",
+                });
+                setPains([""]);
+                setSolutions([{ title: "", desc: "" }]);
+                setFaqs([{ q: "", a: "" }]);
+              }
             }}
             variant="primary"
           >
-            Create Another
+            {existingPage ? "Back to Pages" : "Create Another"}
           </Button>
         </div>
       </div>
@@ -96,6 +134,13 @@ export default function PageCreator() {
   return (
     <form onSubmit={handleSave} className="space-y-6">
       
+      {existingPage && (
+        <div className="flex justify-between items-center bg-yellow-50 border border-yellow-200 p-4 rounded-xl">
+          <p className="text-sm font-semibold text-yellow-800">You are editing an existing page.</p>
+          <button type="button" onClick={onCancelEdit} className="text-sm font-bold text-yellow-800 underline">Cancel Edit</button>
+        </div>
+      )}
+
       {/* Basic Info */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
         <h3 className="font-bold text-lg text-ink">1. Basic Info</h3>
@@ -248,7 +293,7 @@ export default function PageCreator() {
       </div>
 
       <Button type="submit" variant="primary" disabled={saving} className="w-full py-4 text-lg">
-        {saving ? <><Loader2 className="animate-spin mr-2 w-5 h-5" /> Publishing...</> : "Publish Page"}
+        {saving ? <><Loader2 className="animate-spin mr-2 w-5 h-5" /> Saving...</> : (existingPage ? "Save Changes" : "Publish Page")}
       </Button>
     </form>
   );

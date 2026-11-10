@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { Lock, LogOut, RefreshCw, Plus, FolderOpen, Image as ImageIcon } from "lucide-react";
+import { Lock, LogOut, RefreshCw, Plus, FolderOpen, Image as ImageIcon, Edit } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
 import PageCreator from "@/components/admin/PageCreator";
@@ -15,6 +15,8 @@ export default function AdminPage() {
   const [requests, setRequests] = useState([]);
   const [students, setStudents] = useState([]);
   const [pages, setPages] = useState([]);
+  const [editingPage, setEditingPage] = useState(null); // Track page being edited
+  
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,6 +53,16 @@ export default function AdminPage() {
     sessionStorage.removeItem("ernesisera_admin");
     setIsAuthed(false);
     setPassword("");
+  };
+
+  const handleEditClick = (page) => {
+    setEditingPage(page);
+    setActiveTab("create-page");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingPage(null);
+    setActiveTab("pages");
   };
 
   if (!isAuthed) {
@@ -100,16 +112,16 @@ export default function AdminPage() {
 
         {/* Tabs */}
         <div className="flex gap-4 mb-8 border-b border-slate-200 overflow-x-auto">
-          <button onClick={() => setActiveTab("requests")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "requests" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("requests"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "requests" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             Client Requests
           </button>
-          <button onClick={() => setActiveTab("pages")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "pages" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("pages"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "pages" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             Industry Pages ({pages.length})
           </button>
-          <button onClick={() => setActiveTab("create-page")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "create-page" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("create-page"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "create-page" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <Plus size={16} /> New Page
           </button>
-          <button onClick={() => setActiveTab("images")} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("images"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <ImageIcon size={16} /> Upload Image
           </button>
         </div>
@@ -124,10 +136,13 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* NEW PAGE TAB */}
+        {/* NEW PAGE / EDIT PAGE TAB */}
         {activeTab === "create-page" && (
           <div className="max-w-3xl">
-            <PageCreator />
+            <PageCreator 
+              existingPage={editingPage} 
+              onCancelEdit={handleCancelEdit} 
+            />
           </div>
         )}
 
@@ -140,14 +155,25 @@ export default function AdminPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {pages.map((p) => (
-                  <a key={p.id} href={`/solutions/${p.slug}`} target="_blank" className="bg-white p-6 rounded-xl border border-slate-200 hover:border-primary/50 transition-colors group">
-                    <div className="flex items-center gap-2 mb-2">
-                      <FolderOpen size={16} className="text-primary" />
-                      <span className="text-xs font-semibold text-slate-400 uppercase">{p.category}</span>
+                  <div key={p.id} className="bg-white p-6 rounded-xl border border-slate-200 hover:border-primary/50 transition-colors group relative">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <FolderOpen size={16} className="text-primary" />
+                        <span className="text-xs font-semibold text-slate-400 uppercase">{p.category}</span>
+                      </div>
+                      <button 
+                        onClick={() => handleEditClick(p)}
+                        className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                        title="Edit Page"
+                      >
+                        <Edit size={16} />
+                      </button>
                     </div>
-                    <h3 className="font-bold text-ink mb-1 group-hover:text-primary">{p.headline}</h3>
-                    <p className="text-xs text-slate-500 font-mono">/solutions/{p.slug}</p>
-                  </a>
+                    <h3 className="font-bold text-ink mb-1 group-hover:text-primary pr-8">{p.headline}</h3>
+                    <a href={`/solutions/${p.slug}`} target="_blank" className="text-xs text-slate-500 font-mono hover:underline">
+                      /solutions/{p.slug}
+                    </a>
+                  </div>
                 ))}
               </div>
             )}
