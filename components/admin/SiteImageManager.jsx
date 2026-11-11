@@ -43,6 +43,8 @@ export default function SiteImageManager() {
 
   const handleSave = async () => {
     setSaving(true);
+    setSaved(false);
+
     const updates = Object.keys(images).map((id) => ({
       id,
       image_url: images[id],
@@ -54,21 +56,38 @@ export default function SiteImageManager() {
 
     if (error) {
       alert("Error saving: " + error.message);
+      setSaving(false);
     } else {
       setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      setSaving(false);
+      
+      // Wait 1.5 seconds so you can see the "Saved" message, then reload the page
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
     }
-    setSaving(false);
   };
 
-  if (loading) return <div className="p-8 text-center text-slate-500"><Loader2 className="animate-spin mx-auto mb-4" /> Loading settings...</div>;
+  if (loading) {
+    return (
+      <div className="p-8 text-center text-slate-500">
+        <Loader2 className="animate-spin mx-auto mb-4" size={32} />
+        Loading settings...
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="bg-white p-6 rounded-2xl border border-slate-200">
-        <h2 className="text-xl font-bold text-ink mb-2">Page Hero Images</h2>
-        <p className="text-sm text-slate-500 mb-6">
-          Upload images in the "Upload Image" tab, then paste the URLs below to assign them to each page.
+      <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="p-2 bg-primary/10 text-primary rounded-lg">
+            <ImageIcon size={24} />
+          </div>
+          <h2 className="text-xl font-bold text-ink">Page Hero Images</h2>
+        </div>
+        <p className="text-sm text-slate-500 mb-8">
+          Upload images in the "Upload Image" tab, then paste the URLs below to assign them to each core page.
         </p>
 
         <div className="space-y-6">
@@ -81,28 +100,42 @@ export default function SiteImageManager() {
                   value={images[page.id] || ""}
                   onChange={(e) => handleChange(page.id, e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary/50 outline-none"
                 />
               </div>
               
-              {/* Preview */}
+              {/* Image Preview */}
               {images[page.id] && (
-                <div className="mt-3 rounded-lg overflow-hidden border border-slate-200 bg-slate-50 h-32 w-full max-w-sm">
-                  <img src={images[page.id]} alt="Preview" className="w-full h-full object-cover" />
+                <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 h-32 w-full max-w-sm relative">
+                  <img 
+                    src={images[page.id]} 
+                    alt="Preview" 
+                    className="w-full h-full object-cover" 
+                  />
+                  <div className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+                    Preview
+                  </div>
                 </div>
               )}
             </div>
           ))}
         </div>
 
-        <div className="mt-8 flex items-center gap-4">
-          <Button onClick={handleSave} disabled={saving} variant="primary">
-            {saving ? <Loader2 className="animate-spin mr-2 w-4 h-4" /> : <Save className="mr-2 w-4 h-4" />}
-            Save Images
+        <div className="mt-8 pt-6 border-t border-slate-100 flex items-center gap-4">
+          <Button onClick={handleSave} disabled={saving} variant="primary" className="px-8 py-3">
+            {saving ? (
+              <>
+                <Loader2 className="animate-spin mr-2 w-4 h-4" /> Saving...
+              </>
+            ) : (
+              <>
+                <Save className="mr-2 w-4 h-4" /> Save Images
+              </>
+            )}
           </Button>
           {saved && (
-            <span className="text-green-600 text-sm font-semibold flex items-center gap-1">
-              <CheckCircle2 size={16} /> Saved successfully!
+            <span className="text-green-600 text-sm font-semibold flex items-center gap-1 animate-fade-up">
+              <CheckCircle2 size={16} /> Saved! Reloading...
             </span>
           )}
         </div>

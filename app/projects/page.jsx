@@ -3,6 +3,8 @@ import Reveal from "@/components/Reveal";
 import PageHeroImage from "@/components/PageHeroImage";
 import { ArrowRight, Church, School, Building2 } from "lucide-react";
 
+export const revalidate = 0; // <-- Forces Next.js to fetch fresh data on every visit
+
 export const metadata = {
   title: "Our Projects | Ernesisera",
   description: "See the real solutions we've built for churches, schools, and businesses in Nigeria.",

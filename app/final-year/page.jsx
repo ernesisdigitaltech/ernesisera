@@ -3,6 +3,8 @@ import Button from "@/components/ui/Button";
 import PageHeroImage from "@/components/PageHeroImage";
 import { Code2, FileText, ShieldCheck, GraduationCap } from "lucide-react";
 
+export const revalidate = 0; // <-- Forces Next.js to fetch fresh data on every visit
+
 export const metadata = {
   title: "Final Year Projects | Ernesisera",
   description: "Get complete final year project source code, documentation, and defense preparation for all departments.",

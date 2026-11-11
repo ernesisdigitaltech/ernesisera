@@ -3,6 +3,8 @@ import Reveal from "@/components/Reveal";
 import PageHeroImage from "@/components/PageHeroImage";
 import { Code2, LayoutDashboard, ShoppingCart, School, Church, Wrench, Briefcase, GraduationCap } from "lucide-react";
 
+export const revalidate = 0; // <-- Forces Next.js to fetch fresh data on every visit
+
 export const metadata = {
   title: "Services | Ernesisera",
   description: "Explore our digital solutions: Web development, custom software, e-commerce, school systems, and more.",

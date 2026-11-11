@@ -4,6 +4,8 @@ import PageHeroImage from "@/components/PageHeroImage";
 import { articles } from "@/lib/articles";
 import { ArrowRight, BookOpen } from "lucide-react";
 
+export const revalidate = 0; // <-- Forces Next.js to fetch fresh data on every visit
+
 export const metadata = {
   title: "Insights & Articles | Ernesisera",
   description: "Technology insights, software pricing guides, and digital growth strategies for Nigerian businesses.",
