@@ -2,7 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { Lock, LogOut, RefreshCw, Plus, FolderOpen, Image as ImageIcon, Edit } from "lucide-react";
+import { 
+  Lock, 
+  LogOut, 
+  RefreshCw, 
+  Plus, 
+  FolderOpen, 
+  Image as ImageIcon, 
+  Edit, 
+  Briefcase, 
+  Users, 
+  Handshake 
+} from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
 import PageCreator from "@/components/admin/PageCreator";
@@ -13,9 +24,13 @@ export default function AdminPage() {
   const [isAuthed, setIsAuthed] = useState(false);
   const [activeTab, setActiveTab] = useState("requests");
   
+  // Data State
   const [requests, setRequests] = useState([]);
   const [students, setStudents] = useState([]);
   const [pages, setPages] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [referrals, setReferrals] = useState([]);
+  
   const [editingPage, setEditingPage] = useState(null); 
   
   const [loading, setLoading] = useState(false);
@@ -39,14 +54,24 @@ export default function AdminPage() {
     }
   };
 
+  // Fetch all data fresh from Supabase
   const fetchData = async () => {
     setLoading(true);
-    const { data: proj } = await supabase.from("project_requests").select("*").order("created_at", { ascending: false });
-    const { data: stud } = await supabase.from("student_requests").select("*").order("created_at", { ascending: false });
-    const { data: pageData } = await supabase.from("industry_pages").select("*").order("created_at", { ascending: false });
-    setRequests(proj || []);
-    setStudents(stud || []);
-    setPages(pageData || []);
+    
+    const [projRes, studRes, pageRes, jobRes, refRes] = await Promise.all([
+      supabase.from("project_requests").select("*").order("created_at", { ascending: false }),
+      supabase.from("student_requests").select("*").order("created_at", { ascending: false }),
+      supabase.from("industry_pages").select("*").order("created_at", { ascending: false }),
+      supabase.from("job_applications").select("*").order("created_at", { ascending: false }),
+      supabase.from("contract_referrals").select("*").order("created_at", { ascending: false }),
+    ]);
+
+    setRequests(projRes.data || []);
+    setStudents(studRes.data || []);
+    setPages(pageRes.data || []);
+    setJobs(jobRes.data || []);
+    setReferrals(refRes.data || []);
+    
     setLoading(false);
   };
 
@@ -99,13 +124,13 @@ export default function AdminPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-ink">Admin Dashboard</h1>
-            <p className="text-slate-500 text-sm">Manage requests, pages, and site images.</p>
+            <p className="text-slate-500 text-sm">Manage requests, pages, images, and careers.</p>
           </div>
           <div className="flex gap-3">
-            <button onClick={fetchData} className="p-2 rounded-lg bg-white border border-slate-200 hover:border-primary/50">
+            <button onClick={fetchData} className="p-2 rounded-lg bg-white border border-slate-200 hover:border-primary/50" title="Refresh Data">
               <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
             </button>
-            <button onClick={logout} className="p-2 rounded-lg bg-white border border-slate-200 hover:border-red-300 text-red-500">
+            <button onClick={logout} className="p-2 rounded-lg bg-white border border-slate-200 hover:border-red-300 text-red-500" title="Logout">
               <LogOut size={18} />
             </button>
           </div>
@@ -115,6 +140,9 @@ export default function AdminPage() {
         <div className="flex gap-4 mb-8 border-b border-slate-200 overflow-x-auto">
           <button onClick={() => { setActiveTab("requests"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "requests" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             Client Requests
+          </button>
+          <button onClick={() => { setActiveTab("careers"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "careers" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            <Briefcase size={16} /> Careers & Referrals
           </button>
           <button onClick={() => { setActiveTab("pages"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "pages" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             Industry Pages ({pages.length})
@@ -156,7 +184,7 @@ export default function AdminPage() {
 
         {activeTab === "pages" && (
           <div>
-            <h2 className="text-xl font-bold text-ink mb-4">Published Pages</h2>
+            <h2 className="text-xl font-bold text-ink mb-4">Published Industry Pages</h2>
             {pages.length === 0 ? (
               <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No pages created yet. Go to "New Page" to start.</p>
             ) : (
@@ -184,6 +212,63 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* CAREERS & REFERRALS TAB */}
+        {activeTab === "careers" && (
+          <div className="space-y-12">
+            <section>
+              <h2 className="text-xl font-bold text-ink mb-4 flex items-center gap-2">
+                <Users size={20} className="text-primary"/> Job Applications ({jobs.length})
+              </h2>
+              {jobs.length === 0 ? (
+                <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No job applications yet.</p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {jobs.map((j) => (
+                    <div key={j.id} className="bg-white p-6 rounded-xl border border-slate-200">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-ink">{j.name}</h3>
+                        <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full uppercase font-semibold">{j.role}</span>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-2"><strong>Email:</strong> {j.email}</p>
+                      <p className="text-sm text-slate-600 mb-2"><strong>Phone:</strong> {j.phone}</p>
+                      {j.portfolio_url && (
+                        <p className="text-sm text-slate-600 mb-2 truncate"><strong>Portfolio:</strong> <a href={j.portfolio_url} target="_blank" className="text-primary hover:underline">{j.portfolio_url}</a></p>
+                      )}
+                      <p className="text-sm text-slate-600 mb-2 italic line-clamp-3">"{j.message}"</p>
+                      <p className="text-xs text-slate-400 mt-4">{new Date(j.created_at).toLocaleString()}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section>
+              <h2 className="text-xl font-bold text-ink mb-4 flex items-center gap-2">
+                <Handshake size={20} className="text-accent"/> Contract Referrals ({referrals.length})
+              </h2>
+              {referrals.length === 0 ? (
+                <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No referrals yet.</p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {referrals.map((r) => (
+                    <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-ink">{r.client_name}</h3>
+                        <span className="text-xs bg-accent/20 text-ink px-2 py-1 rounded-full uppercase font-semibold">{r.project_type}</span>
+                      </div>
+                      <p className="text-sm text-slate-600 mb-1"><strong>Referred By:</strong> {r.name}</p>
+                      <p className="text-xs text-slate-500 mb-2">{r.email} / {r.phone}</p>
+                      <p className="text-sm text-slate-600 mb-2"><strong>Budget:</strong> {r.estimated_budget || "Not specified"}</p>
+                      <p className="text-sm text-slate-600 mb-2 italic line-clamp-3">"{r.project_details}"</p>
+                      <p className="text-xs text-slate-400 mt-4">{new Date(r.created_at).toLocaleString()}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
         )}
 
