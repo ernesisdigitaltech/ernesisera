@@ -1,24 +1,45 @@
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
 import PageHeroImage from "@/components/PageHeroImage";
+import FacultyAccordion from "@/components/FacultyAccordion";
 import { supabase } from "@/lib/supabase";
-import { Code2, FileText, ShieldCheck, GraduationCap, ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { Code2, FileText, ShieldCheck, ArrowRight } from "lucide-react";
 
 export const metadata = {
   title: "Final Year Projects | Ernesisera",
-  description: "Get complete final year project source code, documentation, and defense preparation for all departments.",
+  description: "Browse final year project topics across 13 faculties and 105 departments.",
 };
 
-export const revalidate = 10; // Fetch fresh data
+export const revalidate = 10;
 
 export default async function FinalYearPage() {
   // Fetch departments from database
   const { data: depts } = await supabase
     .from("final_year_departments")
     .select("*")
-    .eq("is_active", true)
-    .order("name");
+    .eq("is_active", true);
+
+  // Group departments by Faculty
+  const facultiesList = [
+    "Agriculture",
+    "Arts / Humanities",
+    "Basic Medical Sciences",
+    "Clinical Sciences / Medicine & Surgery",
+    "Education",
+    "Engineering / Engineering Technology",
+    "Environmental Sciences",
+    "Law",
+    "Management Sciences",
+    "Pharmacy",
+    "Sciences",
+    "Social Sciences",
+    "Veterinary Medicine"
+  ];
+
+  const groupedDepartments = facultiesList.map(facultyName => ({
+    faculty: facultyName,
+    departments: depts?.filter(d => d.faculty === facultyName) || []
+  }));
 
   const packages = [
     { title: "Source Code Only", desc: "Full working project code for your chosen topic.", price: "₦30,000", features: ["Complete source code", "Database files", "Setup guide"] },
@@ -31,7 +52,7 @@ export default async function FinalYearPage() {
       <PageHeroImage 
         settingId="final_year_image" 
         title="Final Year Projects Without the Stress." 
-        subtitle="We provide working source code, high-quality Chapter 1-5 documentation, and defense prep for all departments."
+        subtitle="Browse topics across all 13 faculties, or request a custom build tailored to your exact requirements."
       />
 
       <div className="pt-32">
@@ -65,41 +86,26 @@ export default async function FinalYearPage() {
           </div>
         </section>
 
-        {/* Dynamic Departments List */}
+        {/* Faculty Accordion Directory */}
         <section className="py-20 bg-surface border-y border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
             <Reveal>
               <div className="text-center mb-12">
-                <div className="flex items-center justify-center gap-3 mb-4">
-                  <GraduationCap className="text-primary w-8 h-8" />
-                  <h2 className="font-display text-3xl font-bold text-ink">Browse by Department</h2>
-                </div>
-                <p className="text-slate-600">Click on your department to view available project topics.</p>
+                <h2 className="font-display text-3xl font-bold text-ink mb-4">Browse by Faculty</h2>
+                <p className="text-slate-600">Select your faculty to view the departments and available project topics.</p>
               </div>
             </Reveal>
 
-            {depts && depts.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {depts.map((dept, i) => (
-                  <Reveal key={dept.id} delay={i * 0.05}>
-                    <Link 
-                      href={`/final-year/${dept.slug}`}
-                      className="group flex flex-col items-center justify-center p-6 bg-white rounded-2xl border border-slate-200 hover:border-primary/50 hover:shadow-glow transition-all text-center h-full"
-                    >
-                      <div className="p-3 bg-primary/5 rounded-full text-primary mb-3 group-hover:bg-primary group-hover:text-white transition-colors">
-                        <GraduationCap size={24} />
-                      </div>
-                      <span className="font-bold text-ink text-sm group-hover:text-primary transition-colors">{dept.name}</span>
-                      <span className="text-xs text-slate-400 mt-1">{dept.topics.length} topics</span>
-                    </Link>
-                  </Reveal>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center p-12 bg-white rounded-3xl border border-slate-200">
-                <p className="text-slate-500 font-medium">Departments are being updated. Please check back soon!</p>
-              </div>
-            )}
+            <div className="space-y-2">
+              {groupedDepartments.map((group, i) => (
+                <Reveal key={group.faculty} delay={i * 0.05}>
+                  <FacultyAccordion 
+                    faculty={group.faculty} 
+                    departments={group.departments} 
+                  />
+                </Reveal>
+              ))}
+            </div>
 
             <div className="mt-12 text-center">
               <p className="text-slate-600 mb-4">Don't see your department? We cover all faculties.</p>

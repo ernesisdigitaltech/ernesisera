@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { Loader2, Plus, Trash2, CheckCircle2, Link as LinkIcon, Image as ImageIcon } from "lucide-react";
+import { Loader2, CheckCircle2, Link as LinkIcon, Image as ImageIcon } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 export default function DepartmentCreator({ existingDept, onCancelEdit }) {
@@ -12,21 +12,26 @@ export default function DepartmentCreator({ existingDept, onCancelEdit }) {
   const [formData, setFormData] = useState({
     slug: "",
     name: "",
+    faculty: "",
     description: "",
     image_url: "",
   });
 
-  const [topics, setTopics] = useState([""]);
+  // Store topics as a single string for the textarea
+  const [topicsText, setTopicsText] = useState("");
 
   useEffect(() => {
     if (existingDept) {
       setFormData({
         slug: existingDept.slug,
         name: existingDept.name,
+        faculty: existingDept.faculty || "",
         description: existingDept.description || "",
         image_url: existingDept.image_url || "",
       });
-      setTopics(existingDept.topics || [""]);
+      
+      // Convert the array of topics into a newline-separated string
+      setTopicsText(existingDept.topics ? existingDept.topics.join("\n") : "");
       setSuccess(false);
     }
   }, [existingDept]);
@@ -39,12 +44,19 @@ export default function DepartmentCreator({ existingDept, onCancelEdit }) {
     e.preventDefault();
     setSaving(true);
 
+    // Split the textarea by new lines, trim whitespace, and remove empty lines
+    const topicsArray = topicsText
+      .split("\n")
+      .map((t) => t.trim())
+      .filter((t) => t !== "");
+
     const payload = {
       slug: formData.slug.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
       name: formData.name,
+      faculty: formData.faculty,
       description: formData.description,
       image_url: formData.image_url,
-      topics: topics.filter((t) => t.trim() !== ""),
+      topics: topicsArray,
     };
 
     let error;
@@ -115,9 +127,31 @@ export default function DepartmentCreator({ existingDept, onCancelEdit }) {
             <input required name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Computer Science" className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
           </div>
         </div>
-        <div>
-          <label className="text-sm font-medium text-ink block mb-1">Short Description</label>
-          <input name="description" value={formData.description} onChange={handleChange} placeholder="e.g. Explore our curated list of final year projects." className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-ink block mb-1">Faculty *</label>
+            <select required name="faculty" value={formData.faculty} onChange={handleChange} className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="">Select Faculty...</option>
+              <option value="Agriculture">Agriculture</option>
+              <option value="Arts / Humanities">Arts / Humanities</option>
+              <option value="Basic Medical Sciences">Basic Medical Sciences</option>
+              <option value="Clinical Sciences / Medicine & Surgery">Clinical Sciences / Medicine & Surgery</option>
+              <option value="Education">Education</option>
+              <option value="Engineering / Engineering Technology">Engineering / Engineering Technology</option>
+              <option value="Environmental Sciences">Environmental Sciences</option>
+              <option value="Law">Law</option>
+              <option value="Management Sciences">Management Sciences</option>
+              <option value="Pharmacy">Pharmacy</option>
+              <option value="Sciences">Sciences</option>
+              <option value="Social Sciences">Social Sciences</option>
+              <option value="Veterinary Medicine">Veterinary Medicine</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-ink block mb-1">Short Description</label>
+            <input name="description" value={formData.description} onChange={handleChange} placeholder="e.g. Explore our curated list of projects." className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
         </div>
       </div>
 
@@ -142,29 +176,21 @@ export default function DepartmentCreator({ existingDept, onCancelEdit }) {
       </div>
 
       <div className="bg-white p-6 rounded-2xl border border-slate-200">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold text-lg text-ink">3. Project Topics</h3>
-          <button type="button" onClick={() => setTopics([...topics, ""])} className="text-primary text-sm font-semibold flex items-center gap-1">
-            <Plus size={16} /> Add Topic
-          </button>
-        </div>
-        {topics.map((topic, i) => (
-          <div key={i} className="flex gap-2 mb-2">
-            <input
-              value={topic}
-              onChange={(e) => {
-                const newTopics = [...topics];
-                newTopics[i] = e.target.value;
-                setTopics(newTopics);
-              }}
-              placeholder="e.g. Design and Implementation of a Hospital Management System"
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
-            />
-            <button type="button" onClick={() => setTopics(topics.filter((_, idx) => idx !== i))} className="p-2 text-red-500">
-              <Trash2 size={16} />
-            </button>
-          </div>
-        ))}
+        <h3 className="font-bold text-lg text-ink mb-2">3. Project Topics</h3>
+        <p className="text-sm text-slate-500 mb-4">
+          Paste your list of topics below. <strong>Put each topic on a new line.</strong>
+        </p>
+        
+        <textarea
+          value={topicsText}
+          onChange={(e) => setTopicsText(e.target.value)}
+          rows="12"
+          placeholder="Design and Implementation of a Hospital Management System&#10;Development of a Web-Based Student Portal&#10;AI-Powered Chatbot for Customer Support&#10;..."
+          className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary/50 outline-none font-mono leading-relaxed"
+        />
+        <p className="text-xs text-slate-400 mt-2">
+          Tip: You can copy directly from Excel or Word and paste them here.
+        </p>
       </div>
 
       <Button type="submit" variant="primary" disabled={saving} className="w-full py-4 text-lg">
