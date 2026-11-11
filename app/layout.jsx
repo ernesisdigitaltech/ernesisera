@@ -43,7 +43,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable}`}>
-      <body className="font-sans antialiased bg-surface flex flex-col min-h-screen">
+      <body className="font-sans antialiased bg-dot-grid flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-grow pt-20">
           {children}

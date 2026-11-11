@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
+import PageHeroImage from "@/components/PageHeroImage";
 import { Send, CheckCircle2, Loader2 } from "lucide-react";
 
 function ProjectForm() {
@@ -32,7 +33,6 @@ function ProjectForm() {
       setFormData((prev) => ({
         ...prev,
         projectType: type || "",
-        // If they came from the estimator with features, pre-fill the textarea
         problem: features ? `I need these features: ${features.replace(/,/g, ", ")}. My specific problem is: ` : "",
       }));
     }
@@ -41,8 +41,6 @@ function ProjectForm() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     
-    // If they change the project type, reset the budget field
-    // so they don't accidentally submit a business budget for a student project
     if (name === "projectType") {
       setFormData({ ...formData, [name]: value, budget: "" });
     } else {
@@ -81,7 +79,6 @@ function ProjectForm() {
     setIsLoading(false);
   };
 
-  // Dynamic Budget Options
   const renderBudgetOptions = () => {
     if (formData.projectType === "final-year") {
       return (
@@ -95,7 +92,6 @@ function ProjectForm() {
       );
     }
     
-    // Default business budgets
     return (
       <>
         <option value="">Select budget...</option>
@@ -170,7 +166,6 @@ function ProjectForm() {
           <div>
             <label className="block text-sm font-medium text-ink mb-2">Estimated Budget</label>
             <select name="budget" value={formData.budget} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all bg-white">
-              {/* Renders dynamic options based on projectType */}
               {renderBudgetOptions()}
             </select>
           </div>
@@ -201,17 +196,16 @@ function ProjectForm() {
 
 export default function StartProjectPage() {
   return (
-    <div className="bg-surface min-h-screen py-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <Reveal>
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h1 className="font-display text-4xl md:text-5xl font-bold text-ink mb-4">Start a Project</h1>
-            <p className="text-lg text-slate-600">
-              Tell us what you need. Fill out the form below and we will get back to you with a custom quote and timeline within 24 hours.
-            </p>
-          </div>
-        </Reveal>
-
+    <div className="min-h-screen bg-dot-grid pb-20">
+      {/* Note: We use a non-async PageHeroImage here because the parent isn't async 
+          to allow useSearchParams to work cleanly with Suspense */}
+      <PageHeroImage 
+        settingId="start_project_image" 
+        title="Start a Project" 
+        subtitle="Tell us what you need. Fill out the form below and we will get back to you with a custom quote and timeline within 24 hours."
+      />
+      
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-32">
         <Suspense fallback={<div className="text-center text-slate-500">Loading form...</div>}>
           <Reveal delay={0.1}>
             <ProjectForm />

@@ -1,5 +1,6 @@
 import ServiceCard from "@/components/ServiceCard";
 import Reveal from "@/components/Reveal";
+import PageHeroImage from "@/components/PageHeroImage";
 import { Code2, LayoutDashboard, ShoppingCart, School, Church, Wrench, Briefcase, GraduationCap } from "lucide-react";
 
 export const metadata = {
@@ -7,7 +8,7 @@ export const metadata = {
   description: "Explore our digital solutions: Web development, custom software, e-commerce, school systems, and more.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
   const allServices = [
     { icon: <Code2 size={28} />, title: "Web Development", desc: "Custom websites built for speed, SEO, and conversions." },
     { icon: <LayoutDashboard size={28} />, title: "Custom Software", desc: "Business management systems and web applications." },
@@ -20,15 +21,14 @@ export default function ServicesPage() {
   ];
 
   return (
-    <div className="py-20 bg-surface min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="font-display text-4xl md:text-5xl font-bold text-ink mb-6">Our Services</h1>
-            <p className="text-lg text-slate-600">We provide end-to-end digital solutions tailored to your specific needs.</p>
-          </div>
-        </Reveal>
-        
+    <div className="min-h-screen bg-dot-grid pb-20">
+      <PageHeroImage 
+        settingId="services_image" 
+        title="Our Services" 
+        subtitle="We provide end-to-end digital solutions tailored to your specific needs."
+      />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {allServices.map((service, i) => (
             <Reveal key={i} delay={i * 0.1}>

@@ -161,7 +161,7 @@ export default function PageCreator({ existingPage, onCancelEdit }) {
         </div>
       </div>
 
-      {/* Image URL Section */}
+      {/* Hero Image URL Section */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200">
         <h3 className="font-bold text-lg text-ink mb-4 flex items-center gap-2">
           <ImageIcon size={20} className="text-primary" /> 2. Hero Image

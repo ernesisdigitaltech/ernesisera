@@ -6,6 +6,7 @@ import { Lock, LogOut, RefreshCw, Plus, FolderOpen, Image as ImageIcon, Edit } f
 import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
 import PageCreator from "@/components/admin/PageCreator";
+import SiteImageManager from "@/components/admin/SiteImageManager";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
@@ -15,7 +16,7 @@ export default function AdminPage() {
   const [requests, setRequests] = useState([]);
   const [students, setStudents] = useState([]);
   const [pages, setPages] = useState([]);
-  const [editingPage, setEditingPage] = useState(null); // Track page being edited
+  const [editingPage, setEditingPage] = useState(null); 
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -121,22 +122,29 @@ export default function AdminPage() {
           <button onClick={() => { setActiveTab("create-page"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "create-page" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <Plus size={16} /> New Page
           </button>
+          <button onClick={() => { setActiveTab("site-images"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "site-images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            <ImageIcon size={16} /> Page Images
+          </button>
           <button onClick={() => { setActiveTab("images"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <ImageIcon size={16} /> Upload Image
           </button>
         </div>
 
-        {/* IMAGES TAB */}
+        {/* TAB CONTENT */}
+        
+        {activeTab === "site-images" && (
+          <SiteImageManager />
+        )}
+
         {activeTab === "images" && (
           <div className="max-w-2xl">
             <ImageUploader />
             <p className="text-sm text-slate-500 mt-4">
-              Upload any image (JPEG, PNG) here. It will generate a link you can copy and use anywhere on the site.
+              Upload any image (JPEG, PNG) here. Copy the generated URL and paste it into any page or the "New Page" form to use it.
             </p>
           </div>
         )}
 
-        {/* NEW PAGE / EDIT PAGE TAB */}
         {activeTab === "create-page" && (
           <div className="max-w-3xl">
             <PageCreator 
@@ -146,7 +154,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* PAGES TAB */}
         {activeTab === "pages" && (
           <div>
             <h2 className="text-xl font-bold text-ink mb-4">Published Pages</h2>
@@ -180,7 +187,6 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* REQUESTS TAB */}
         {activeTab === "requests" && (
           <>
             <section className="mb-12">

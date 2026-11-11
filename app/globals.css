@@ -36,3 +36,10 @@ body {
 .animate-fade-up {
   animation: fade-up 0.6s ease-out forwards;
 }
+
+/* Advanced dot-grid background */
+.bg-dot-grid {
+  background-color: #F8FAFC;
+  background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+  background-size: 32px 32px;
+}

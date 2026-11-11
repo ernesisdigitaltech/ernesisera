@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import PageHeroImage from "@/components/PageHeroImage";
 import { ArrowRight, Church, School, Building2 } from "lucide-react";
 
 export const metadata = {
@@ -31,23 +32,22 @@ const caseStudies = [
   }
 ];
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
   return (
-    <div className="bg-surface min-h-screen py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="font-display text-4xl md:text-5xl font-bold text-ink mb-6">See What We Build</h1>
-            <p className="text-lg text-slate-600">Real solutions for real businesses. Explore our recent case studies.</p>
-          </div>
-        </Reveal>
+    <div className="min-h-screen bg-dot-grid pb-20">
+      <PageHeroImage 
+        settingId="projects_image" 
+        title="See What We Build" 
+        subtitle="Real solutions for real businesses. Explore our recent case studies."
+      />
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {caseStudies.map((project, i) => (
             <Reveal key={project.slug} delay={i * 0.1}>
               <Link 
                 href={"/projects/" + project.slug}
-                className="group block h-full p-8 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-glow hover:border-primary/30 transition-all duration-300"
+                className="group block h-full p-8 bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-glow hover:border-primary/30 transition-all duration-300"
               >
                 <div className="mb-6 p-3 w-fit rounded-xl bg-gradient-to-br from-primary to-cyan text-white group-hover:scale-110 transition-transform">
                   {project.icon}
