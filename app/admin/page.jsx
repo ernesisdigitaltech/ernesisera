@@ -12,12 +12,14 @@ import {
   Edit, 
   Briefcase, 
   Users, 
-  Handshake 
+  Handshake,
+  GraduationCap
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
 import PageCreator from "@/components/admin/PageCreator";
 import SiteImageManager from "@/components/admin/SiteImageManager";
+import DepartmentCreator from "@/components/admin/DepartmentCreator";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
@@ -30,8 +32,11 @@ export default function AdminPage() {
   const [pages, setPages] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [referrals, setReferrals] = useState([]);
+  const [depts, setDepts] = useState([]);
   
+  // Editing State
   const [editingPage, setEditingPage] = useState(null); 
+  const [editingDept, setEditingDept] = useState(null);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -58,12 +63,13 @@ export default function AdminPage() {
   const fetchData = async () => {
     setLoading(true);
     
-    const [projRes, studRes, pageRes, jobRes, refRes] = await Promise.all([
+    const [projRes, studRes, pageRes, jobRes, refRes, deptRes] = await Promise.all([
       supabase.from("project_requests").select("*").order("created_at", { ascending: false }),
       supabase.from("student_requests").select("*").order("created_at", { ascending: false }),
       supabase.from("industry_pages").select("*").order("created_at", { ascending: false }),
       supabase.from("job_applications").select("*").order("created_at", { ascending: false }),
       supabase.from("contract_referrals").select("*").order("created_at", { ascending: false }),
+      supabase.from("final_year_departments").select("*").order("name", { ascending: true }),
     ]);
 
     setRequests(projRes.data || []);
@@ -71,6 +77,7 @@ export default function AdminPage() {
     setPages(pageRes.data || []);
     setJobs(jobRes.data || []);
     setReferrals(refRes.data || []);
+    setDepts(deptRes.data || []);
     
     setLoading(false);
   };
@@ -124,7 +131,7 @@ export default function AdminPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <h1 className="text-3xl font-bold text-ink">Admin Dashboard</h1>
-            <p className="text-slate-500 text-sm">Manage requests, pages, images, and careers.</p>
+            <p className="text-slate-500 text-sm">Manage requests, pages, images, and departments.</p>
           </div>
           <div className="flex gap-3">
             <button onClick={fetchData} className="p-2 rounded-lg bg-white border border-slate-200 hover:border-primary/50" title="Refresh Data">
@@ -138,22 +145,25 @@ export default function AdminPage() {
 
         {/* Tabs */}
         <div className="flex gap-4 mb-8 border-b border-slate-200 overflow-x-auto">
-          <button onClick={() => { setActiveTab("requests"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "requests" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("requests"); setEditingPage(null); setEditingDept(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "requests" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             Client Requests
           </button>
-          <button onClick={() => { setActiveTab("careers"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "careers" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
-            <Briefcase size={16} /> Careers & Referrals
+          <button onClick={() => { setActiveTab("careers"); setEditingPage(null); setEditingDept(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "careers" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            <Briefcase size={16} /> Careers
           </button>
-          <button onClick={() => { setActiveTab("pages"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "pages" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("pages"); setEditingPage(null); setEditingDept(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors ${activeTab === "pages" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             Industry Pages ({pages.length})
           </button>
-          <button onClick={() => { setActiveTab("create-page"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "create-page" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("depts"); setEditingDept(null); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "depts" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+            <GraduationCap size={16} /> Departments ({depts.length})
+          </button>
+          <button onClick={() => { setActiveTab("create-page"); setEditingPage(null); setEditingDept(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "create-page" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <Plus size={16} /> New Page
           </button>
-          <button onClick={() => { setActiveTab("site-images"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "site-images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("site-images"); setEditingPage(null); setEditingDept(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "site-images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <ImageIcon size={16} /> Page Images
           </button>
-          <button onClick={() => { setActiveTab("images"); setEditingPage(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
+          <button onClick={() => { setActiveTab("images"); setEditingPage(null); setEditingDept(null); }} className={`pb-4 px-2 font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${activeTab === "images" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-ink"}`}>
             <ImageIcon size={16} /> Upload Image
           </button>
         </div>
@@ -168,7 +178,7 @@ export default function AdminPage() {
           <div className="max-w-2xl">
             <ImageUploader />
             <p className="text-sm text-slate-500 mt-4">
-              Upload any image (JPEG, PNG) here. Copy the generated URL and paste it into any page or the "New Page" form to use it.
+              Upload any image (JPEG, PNG) here. Copy the generated URL and paste it into any page or form.
             </p>
           </div>
         )}
@@ -186,7 +196,7 @@ export default function AdminPage() {
           <div>
             <h2 className="text-xl font-bold text-ink mb-4">Published Industry Pages</h2>
             {pages.length === 0 ? (
-              <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No pages created yet. Go to "New Page" to start.</p>
+              <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No pages created yet.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {pages.map((p) => (
@@ -212,6 +222,47 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* DEPARTMENTS TAB */}
+        {activeTab === "depts" && !editingDept && (
+          <div>
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-bold text-ink">Final Year Departments</h2>
+              <Button onClick={() => setEditingDept("new")} variant="primary" className="text-sm px-4 py-2">
+                <Plus size={16} className="mr-1" /> Add Department
+              </Button>
+            </div>
+            {depts.length === 0 ? (
+              <p className="text-slate-500 text-sm bg-white p-6 rounded-xl border border-slate-200">No departments yet. Click "Add Department" to start.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {depts.map((d) => (
+                  <div key={d.id} className="bg-white p-6 rounded-xl border border-slate-200 hover:border-primary/50 transition-colors group">
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-bold text-ink">{d.name}</h3>
+                      <button onClick={() => setEditingDept(d)} className="text-slate-400 hover:text-primary">
+                        <Edit size={16} />
+                      </button>
+                    </div>
+                    <a href={`/final-year/${d.slug}`} target="_blank" className="text-xs text-slate-500 font-mono hover:underline">
+                      /final-year/{d.slug}
+                    </a>
+                    <p className="text-xs text-slate-400 mt-2">{d.topics.length} topics listed</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "depts" && editingDept && (
+          <div className="max-w-3xl">
+            <DepartmentCreator 
+              existingDept={editingDept === "new" ? null : editingDept} 
+              onCancelEdit={() => setEditingDept(null)} 
+            />
           </div>
         )}
 

@@ -1,26 +1,29 @@
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
 import PageHeroImage from "@/components/PageHeroImage";
-import { Code2, FileText, ShieldCheck, GraduationCap } from "lucide-react";
-
-export const revalidate = 0; // <-- Forces Next.js to fetch fresh data on every visit
+import { supabase } from "@/lib/supabase";
+import { Code2, FileText, ShieldCheck, GraduationCap, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export const metadata = {
   title: "Final Year Projects | Ernesisera",
   description: "Get complete final year project source code, documentation, and defense preparation for all departments.",
 };
 
+export const revalidate = 10; // Fetch fresh data
+
 export default async function FinalYearPage() {
+  // Fetch departments from database
+  const { data: depts } = await supabase
+    .from("final_year_departments")
+    .select("*")
+    .eq("is_active", true)
+    .order("name");
+
   const packages = [
     { title: "Source Code Only", desc: "Full working project code for your chosen topic.", price: "₦30,000", features: ["Complete source code", "Database files", "Setup guide"] },
     { title: "Code + Documentation", desc: "Our most popular package. Everything you need to submit.", price: "₦60,000", features: ["Complete source code", "Chapters 1-5 (Word)", "Database files", "Setup guide"] },
     { title: "Complete Package", desc: "Code, docs, plus 1-on-1 defense preparation.", price: "₦100,000", features: ["Complete source code", "Chapters 1-5 (Word)", "Database files", "Defense preparation slides", "1-hour Zoom walkthrough"] },
-  ];
-
-  const departments = [
-    "Computer Science", "Mass Communication", "Business Administration", 
-    "Accounting", "Economics", "Engineering", "Public Admin", "Statistics", 
-    "Microbiology", "Biochemistry", "All Other Departments"
   ];
 
   return (
@@ -32,6 +35,7 @@ export default async function FinalYearPage() {
       />
 
       <div className="pt-32">
+        
         {/* What We Offer */}
         <section className="py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -40,7 +44,7 @@ export default async function FinalYearPage() {
                 <div className="p-8 rounded-2xl bg-surface border border-slate-100">
                   <div className="mx-auto w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6"><Code2 size={32} /></div>
                   <h3 className="text-xl font-bold text-ink mb-3">Working Source Code</h3>
-                  <p className="text-slate-600 text-sm">Clean, well-commented code that actually runs. Built with modern tech (PHP, Python, React, etc).</p>
+                  <p className="text-slate-600 text-sm">Clean, well-commented code that actually runs. Built with modern tech.</p>
                 </div>
               </Reveal>
               <Reveal delay={0.2}>
@@ -61,23 +65,48 @@ export default async function FinalYearPage() {
           </div>
         </section>
 
-        {/* Departments */}
+        {/* Dynamic Departments List */}
         <section className="py-20 bg-surface border-y border-slate-200">
-          <div className="max-w-4xl mx-auto px-4 text-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <Reveal>
-              <div className="flex items-center justify-center gap-3 mb-6">
-                <GraduationCap className="text-primary w-8 h-8" />
-                <h2 className="font-display text-3xl font-bold text-ink">All Departments Covered</h2>
-              </div>
-              <p className="text-slate-600 mb-10">We have ready-made topics and custom builds for every faculty.</p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {departments.map((dept, i) => (
-                  <span key={i} className="px-4 py-2 bg-white rounded-lg border border-slate-200 text-sm font-medium text-slate-700 shadow-sm hover:border-primary/50 transition-colors">
-                    {dept}
-                  </span>
-                ))}
+              <div className="text-center mb-12">
+                <div className="flex items-center justify-center gap-3 mb-4">
+                  <GraduationCap className="text-primary w-8 h-8" />
+                  <h2 className="font-display text-3xl font-bold text-ink">Browse by Department</h2>
+                </div>
+                <p className="text-slate-600">Click on your department to view available project topics.</p>
               </div>
             </Reveal>
+
+            {depts && depts.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {depts.map((dept, i) => (
+                  <Reveal key={dept.id} delay={i * 0.05}>
+                    <Link 
+                      href={`/final-year/${dept.slug}`}
+                      className="group flex flex-col items-center justify-center p-6 bg-white rounded-2xl border border-slate-200 hover:border-primary/50 hover:shadow-glow transition-all text-center h-full"
+                    >
+                      <div className="p-3 bg-primary/5 rounded-full text-primary mb-3 group-hover:bg-primary group-hover:text-white transition-colors">
+                        <GraduationCap size={24} />
+                      </div>
+                      <span className="font-bold text-ink text-sm group-hover:text-primary transition-colors">{dept.name}</span>
+                      <span className="text-xs text-slate-400 mt-1">{dept.topics.length} topics</span>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center p-12 bg-white rounded-3xl border border-slate-200">
+                <p className="text-slate-500 font-medium">Departments are being updated. Please check back soon!</p>
+              </div>
+            )}
+
+            <div className="mt-12 text-center">
+              <p className="text-slate-600 mb-4">Don't see your department? We cover all faculties.</p>
+              <Button href="/final-year/request" variant="outline" className="px-8 py-3">
+                Request Custom Topic <ArrowRight size={16} className="ml-2" />
+              </Button>
+            </div>
           </div>
         </section>
 

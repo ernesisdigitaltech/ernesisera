@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
-import { Briefcase, Handshake, CheckCircle2, Loader2, Send, ArrowRight } from "lucide-react";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
 
 export default function CareersPage() {
   const [activeTab, setActiveTab] = useState("job");
@@ -84,27 +84,27 @@ export default function CareersPage() {
           </div>
         </Reveal>
 
-        {/* Toggle Tabs */}
+        {/* Toggle Tabs (Icons Removed) */}
         <Reveal delay={0.1}>
           <div className="flex bg-white p-2 rounded-2xl border border-slate-200 shadow-sm mb-8">
             <button
               onClick={() => { setActiveTab("job"); setError(""); }}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all ${activeTab === "job" ? "bg-primary text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
+              className={`flex-1 flex items-center justify-center py-3 px-2 text-sm md:text-base rounded-xl font-semibold transition-all ${activeTab === "job" ? "bg-primary text-white shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
             >
-              <Briefcase size={18} /> Apply as a Professional
+              Apply as a Professional
             </button>
             <button
               onClick={() => { setActiveTab("referral"); setError(""); }}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all ${activeTab === "referral" ? "bg-accent text-ink shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
+              className={`flex-1 flex items-center justify-center py-3 px-2 text-sm md:text-base rounded-xl font-semibold transition-all ${activeTab === "referral" ? "bg-accent text-ink shadow-md" : "text-slate-500 hover:bg-slate-50"}`}
             >
-              <Handshake size={18} /> Refer a Project (Earn %)
+              Refer a Project (Earn %)
             </button>
           </div>
         </Reveal>
 
         {/* FORMS */}
         <Reveal delay={0.2}>
-          <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-200">
+          <div className="bg-white p-6 md:p-12 rounded-3xl shadow-xl border border-slate-200">
             
             {/* JOB APPLICATION FORM */}
             {activeTab === "job" && (
