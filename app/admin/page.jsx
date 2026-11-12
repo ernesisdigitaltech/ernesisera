@@ -3,17 +3,8 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { 
-  Lock, 
-  LogOut, 
-  RefreshCw, 
-  Plus, 
-  FolderOpen, 
-  Image as ImageIcon, 
-  Edit, 
-  Briefcase, 
-  Users, 
-  Handshake,
-  GraduationCap
+  Lock, LogOut, RefreshCw, Plus, FolderOpen, Image as ImageIcon, 
+  Edit, Briefcase, Users, Handshake, GraduationCap, Trash2 
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
@@ -96,6 +87,18 @@ export default function AdminPage() {
   const handleCancelEdit = () => {
     setEditingPage(null);
     setActiveTab("pages");
+  };
+
+  // DELETE HANDLERS
+  const deleteRecord = async (table, id) => {
+    if (!window.confirm("Are you sure you want to permanently delete this record? This cannot be undone.")) return;
+    
+    const { error } = await supabase.from(table).delete().eq("id", id);
+    if (error) {
+      alert("Error deleting: " + error.message);
+    } else {
+      fetchData(); // Refresh list after deletion
+    }
   };
 
   if (!isAuthed) {
@@ -206,13 +209,22 @@ export default function AdminPage() {
                         <FolderOpen size={16} className="text-primary" />
                         <span className="text-xs font-semibold text-slate-400 uppercase">{p.category}</span>
                       </div>
-                      <button 
-                        onClick={() => handleEditClick(p)}
-                        className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
-                        title="Edit Page"
-                      >
-                        <Edit size={16} />
-                      </button>
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={() => handleEditClick(p)}
+                          className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                          title="Edit Page"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button 
+                          onClick={() => deleteRecord("industry_pages", p.id)}
+                          className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Delete Page"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </div>
                     <h3 className="font-bold text-ink mb-1 group-hover:text-primary pr-8">{p.headline}</h3>
                     <a href={`/solutions/${p.slug}`} target="_blank" className="text-xs text-slate-500 font-mono hover:underline">
@@ -242,9 +254,14 @@ export default function AdminPage() {
                   <div key={d.id} className="bg-white p-6 rounded-xl border border-slate-200 hover:border-primary/50 transition-colors group">
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="font-bold text-ink">{d.name}</h3>
-                      <button onClick={() => setEditingDept(d)} className="text-slate-400 hover:text-primary">
-                        <Edit size={16} />
-                      </button>
+                      <div className="flex gap-2">
+                        <button onClick={() => setEditingDept(d)} className="text-slate-400 hover:text-primary p-1">
+                          <Edit size={16} />
+                        </button>
+                        <button onClick={() => deleteRecord("final_year_departments", d.id)} className="text-slate-400 hover:text-red-500 p-1">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </div>
                     <a href={`/final-year/${d.slug}`} target="_blank" className="text-xs text-slate-500 font-mono hover:underline">
                       /final-year/{d.slug}
@@ -278,8 +295,11 @@ export default function AdminPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {jobs.map((j) => (
-                    <div key={j.id} className="bg-white p-6 rounded-xl border border-slate-200">
-                      <div className="flex justify-between items-start mb-2">
+                    <div key={j.id} className="bg-white p-6 rounded-xl border border-slate-200 relative group">
+                      <button onClick={() => deleteRecord("job_applications", j.id)} className="absolute top-4 right-4 text-slate-300 hover:text-red-500 transition-colors">
+                        <Trash2 size={16} />
+                      </button>
+                      <div className="flex justify-between items-start mb-2 pr-6">
                         <h3 className="font-bold text-ink">{j.name}</h3>
                         <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full uppercase font-semibold">{j.role}</span>
                       </div>
@@ -305,8 +325,11 @@ export default function AdminPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {referrals.map((r) => (
-                    <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200">
-                      <div className="flex justify-between items-start mb-2">
+                    <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200 relative group">
+                      <button onClick={() => deleteRecord("contract_referrals", r.id)} className="absolute top-4 right-4 text-slate-300 hover:text-red-500 transition-colors">
+                        <Trash2 size={16} />
+                      </button>
+                      <div className="flex justify-between items-start mb-2 pr-6">
                         <h3 className="font-bold text-ink">{r.client_name}</h3>
                         <span className="text-xs bg-accent/20 text-ink px-2 py-1 rounded-full uppercase font-semibold">{r.project_type}</span>
                       </div>
@@ -332,8 +355,11 @@ export default function AdminPage() {
               ) : (
                 <div className="space-y-3">
                   {requests.map((r) => (
-                    <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200">
-                      <div className="flex justify-between items-start mb-2">
+                    <div key={r.id} className="bg-white p-6 rounded-xl border border-slate-200 relative">
+                      <button onClick={() => deleteRecord("project_requests", r.id)} className="absolute top-6 right-6 text-slate-300 hover:text-red-500 transition-colors">
+                        <Trash2 size={18} />
+                      </button>
+                      <div className="flex justify-between items-start mb-2 pr-8">
                         <h3 className="font-bold text-ink">{r.name} <span className="text-slate-400 text-sm font-normal">— {r.email}</span></h3>
                         <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full uppercase font-semibold">{r.project_type}</span>
                       </div>
@@ -354,8 +380,11 @@ export default function AdminPage() {
               ) : (
                 <div className="space-y-3">
                   {students.map((s) => (
-                    <div key={s.id} className="bg-white p-6 rounded-xl border border-slate-200">
-                      <h3 className="font-bold text-ink">{s.name} <span className="text-slate-400 text-sm font-normal">— {s.email}</span></h3>
+                    <div key={s.id} className="bg-white p-6 rounded-xl border border-slate-200 relative">
+                      <button onClick={() => deleteRecord("student_requests", s.id)} className="absolute top-6 right-6 text-slate-300 hover:text-red-500 transition-colors">
+                        <Trash2 size={18} />
+                      </button>
+                      <h3 className="font-bold text-ink pr-8">{s.name} <span className="text-slate-400 text-sm font-normal">— {s.email}</span></h3>
                       <p className="text-sm text-slate-600 mt-2"><strong>Dept:</strong> {s.department} — <strong>Topic:</strong> {s.topic || "Custom"}</p>
                       <p className="text-sm text-slate-600 mt-1"><strong>Budget:</strong> {s.budget} — <strong>Deadline:</strong> {s.deadline || "Not set"}</p>
                       <p className="text-xs text-slate-400 mt-2">{new Date(s.created_at).toLocaleString()}</p>
