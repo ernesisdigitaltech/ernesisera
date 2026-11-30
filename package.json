@@ -10,7 +10,11 @@
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.2",
     "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.1",
+    "@capacitor/share": "^6.0.1",
+    "@capacitor/status-bar": "^6.0.1",
     "@supabase/supabase-js": "^2.46.1",
     "framer-motion": "^11.11.17",
     "lucide-react": "^0.460.0",

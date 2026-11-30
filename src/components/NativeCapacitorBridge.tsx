@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Share } from '@capacitor/share';
@@ -57,8 +59,14 @@ export async function shareNativeOrWeb(options: {
 }
 
 export default function NativeCapacitorBridge() {
+  const router = useRouter();
+  const pathname = usePathname();
+
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
+
+    let isMounted = true;
+    const listenerHandles: Array<{ remove: () => Promise<void> }> = [];
 
     (async () => {
       try {
@@ -67,10 +75,52 @@ export default function NativeCapacitorBridge() {
           await StatusBar.setBackgroundColor({ color: '#ffffff' });
         }
       } catch {
-        // Older/newer Android versions may ignore or handle status bar colors natively
+        // Ignore on unsupported Android versions
+      }
+
+      if (Capacitor.getPlatform() === 'android') {
+        const backHandle = await App.addListener('backButton', ({ canGoBack }) => {
+          if (canGoBack && window.history.length > 1) {
+            window.history.back();
+          } else if (pathname && pathname !== '/') {
+            router.push('/');
+          } else {
+            App.exitApp();
+          }
+        });
+        if (isMounted) {
+          listenerHandles.push(backHandle);
+        } else {
+          await backHandle.remove();
+        }
+      }
+
+      const urlOpenHandle = await App.addListener('appUrlOpen', ({ url }) => {
+        try {
+          const parsed = new URL(url);
+          const targetPath = `${parsed.pathname}${parsed.search}`;
+          if (targetPath) {
+            router.replace(targetPath);
+          }
+        } catch {
+          // Ignore malformed deep links
+        }
+      });
+
+      if (isMounted) {
+        listenerHandles.push(urlOpenHandle);
+      } else {
+        await urlOpenHandle.remove();
       }
     })();
-  }, []);
+
+    return () => {
+      isMounted = false;
+      listenerHandles.forEach((h) => {
+        h.remove().catch(() => {});
+      });
+    };
+  }, [pathname, router]);
 
   return null;
 }
