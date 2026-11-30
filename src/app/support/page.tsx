@@ -16,12 +16,20 @@ function SupportFormContent() {
   const searchParams = useSearchParams();
   const preselectedTier = searchParams.get('tier') || 'Corporate & Industry Website';
 
+  // ADDED: read ?scope= from URL
+  const scopeParam = searchParams.get('scope') || '';
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneWhatsapp, setPhoneWhatsapp] = useState('');
   const [industry, setIndustry] = useState('E-Commerce & Retail');
   const [budgetTier, setBudgetTier] = useState(preselectedTier);
-  const [message, setMessage] = useState('');
+
+  // CHANGED: initialize message from scopeParam (falls back to '')
+  const [message, setMessage] = useState(
+    scopeParam ? `Selected Scope:\n${scopeParam}\n\nAdditional notes:\n` : ''
+  );
+
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');

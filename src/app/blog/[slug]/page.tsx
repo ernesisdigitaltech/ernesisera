@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 import { supabase, BlogPost } from '@/lib/supabase';
+import ShareArticleButton from '@/components/ShareArticleButton'; // <-- ADDED
 
 export default function BlogPostDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -74,6 +75,19 @@ export default function BlogPostDetailPage() {
         <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
           {post.title}
         </h1>
+
+        {/* ADDED: byline + share row */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-6">
+          <div className="text-xs font-medium text-slate-500">
+            Ernesisera · Ernesis Digital Tech (CAC) · {post.read_time}
+          </div>
+
+          <ShareArticleButton
+            title={post.title}
+            excerpt={post.excerpt}
+            slug={post.slug}
+          />
+        </div>
 
         {post.cover_image && (
           <img

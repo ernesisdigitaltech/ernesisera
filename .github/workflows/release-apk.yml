@@ -29,9 +29,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & Capacitor CLI
+      # CHANGED: Capacitor plugins + CLI installed in one pass
+      - name: Install dependencies & Capacitor packages
         run: |
           npm install
+          npm install @capacitor/core@^6.1.2 @capacitor/haptics@^6.0.1 @capacitor/status-bar@^6.0.1 @capacitor/share@^6.0.1
           npm install -D @capacitor/cli@^6.1.2
 
       - name: Initialize & Sync Capacitor Android

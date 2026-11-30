@@ -14,6 +14,7 @@ import {
 import { supabase, PricingTier, BlogPost, SiteContent } from '@/lib/supabase';
 import AnimatedIndustryGrid from '@/components/AnimatedIndustryIcon';
 import PricingCard from '@/components/PricingCard';
+import PortfolioShowcase from '@/components/PortfolioShowcase'; // <-- ADDED
 import { useCurrency } from '@/context/CurrencyContext';
 
 const FALLBACK_TIERS: PricingTier[] = [
@@ -230,6 +231,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Portfolio Showcase — ADDED right after Multi-Industry section */}
+      <PortfolioShowcase />
 
       {/* Pricing Preview Section */}
       <section className="border-y border-slate-200/80 bg-white py-20">

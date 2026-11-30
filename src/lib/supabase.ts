@@ -52,3 +52,43 @@ export interface SupportTicket {
   status: 'unread' | 'in_review' | 'resolved';
   created_at: string;
 }
+
+// ADDED: Portfolio project type
+export interface PortfolioProject {
+  id: string;
+  title: string;
+  industry: string;
+  summary: string;
+  highlight_metric: string;
+  live_url: string | null;
+  cover_image: string | null;
+  featured: boolean;
+  created_at: string;
+}
+
+// ADDED: Client project tracking types
+export interface ProjectMilestone {
+  label: string;
+  done: boolean;
+}
+
+export interface ClientProject {
+  id: string;
+  tracking_code: string;
+  client_name: string;
+  project_title: string;
+  industry: string;
+  current_stage:
+    | 'Discovery'
+    | 'UI & Motion'
+    | 'Core Build'
+    | 'QA & Review'
+    | 'Launched';
+  progress_percent: number;
+  staging_url: string | null;
+  balance_ngn: number;
+  client_note: string | null;
+  milestones: ProjectMilestone[];
+  updated_at: string;
+  created_at: string;
+}

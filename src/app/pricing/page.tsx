@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 import { ArrowLeftRight, Sparkles, HelpCircle } from 'lucide-react';
 import { supabase, PricingTier } from '@/lib/supabase';
 import PricingCard from '@/components/PricingCard';
+import CostEstimator from '@/components/CostEstimator';
+import FaqAccordion from '@/components/FaqAccordion'; // <-- ADDED
 import { useCurrency } from '@/context/CurrencyContext';
 
 const DEFAULT_TIERS: PricingTier[] = [
@@ -137,6 +139,12 @@ export default function PricingPage() {
             <PricingCard key={tier.id} tier={tier} index={idx} />
           ))}
         </div>
+
+        {/* Cost Estimator */}
+        <CostEstimator tiers={tiers} />
+
+        {/* ADDED: FAQ accordion */}
+        <FaqAccordion />
 
         {/* Custom Quote Callout */}
         <div className="mt-16 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:flex sm:items-center sm:justify-between">

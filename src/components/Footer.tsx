@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Code2, PhoneCall, ShieldCheck } from 'lucide-react';
+import { Code2, PhoneCall, ShieldCheck, Radar } from 'lucide-react'; // <-- ADDED Radar
 import { useCurrency } from '@/context/CurrencyContext';
 
 export default function Footer() {
@@ -63,6 +63,18 @@ export default function Footer() {
                   Support & Project Form
                 </Link>
               </li>
+
+              {/* ADDED: Client project tracker */}
+              <li>
+                <Link
+                  href="/track"
+                  className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition"
+                >
+                  <Radar className="h-3.5 w-3.5" />
+                  Track Your Project
+                </Link>
+              </li>
+
               <li>
                 <Link href="/admin" className="text-indigo-400 hover:text-indigo-300 transition">
                   Admin Dashboard
