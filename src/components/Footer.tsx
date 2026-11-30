@@ -2,11 +2,11 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Code2, PhoneCall, ShieldCheck, Radar } from 'lucide-react'; // <-- ADDED Radar
+import { Code2, PhoneCall, ShieldCheck, Radar, GraduationCap } from 'lucide-react'; // Added GraduationCap
 import { useCurrency } from '@/context/CurrencyContext';
 
 export default function Footer() {
-  const { currency, setCurrency, rate } = useCurrency();
+  const { currency, setCurrency } = useCurrency(); // Removed 'rate' to clean up
 
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
@@ -49,8 +49,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-white transition">
-                  About the Developer
+                <Link href="/final-year" className="inline-flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 transition">
+                  <GraduationCap className="h-4 w-4" />
+                  Final Year Projects
                 </Link>
               </li>
               <li>
@@ -63,21 +64,10 @@ export default function Footer() {
                   Support & Project Form
                 </Link>
               </li>
-
-              {/* ADDED: Client project tracker */}
               <li>
-                <Link
-                  href="/track"
-                  className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition"
-                >
+                <Link href="/track" className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition">
                   <Radar className="h-3.5 w-3.5" />
                   Track Your Project
-                </Link>
-              </li>
-
-              <li>
-                <Link href="/admin" className="text-indigo-400 hover:text-indigo-300 transition">
-                  Admin Dashboard
                 </Link>
               </li>
             </ul>
@@ -97,10 +87,9 @@ export default function Footer() {
               <PhoneCall className="h-4 w-4" />
               +234 816 948 6462
             </a>
-            <p className="mt-2 text-xs text-slate-400">
-              Conversion rate: ₦{rate.toLocaleString()} = $1 USD
-            </p>
+            {/* #3 REMOVED: Conversion rate text */}
 
+            {/* Kept: Currency Switcher */}
             <div className="mt-4 inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs font-semibold">
               <button
                 type="button"

@@ -10,13 +10,15 @@ import {
   Zap,
   ShieldCheck,
   BookOpen,
+  GraduationCap, // <-- ADDED
 } from 'lucide-react';
 import { supabase, PricingTier, BlogPost, SiteContent } from '@/lib/supabase';
 import AnimatedIndustryGrid from '@/components/AnimatedIndustryIcon';
 import PricingCard from '@/components/PricingCard';
-import PortfolioShowcase from '@/components/PortfolioShowcase'; // <-- ADDED
+import PortfolioShowcase from '@/components/PortfolioShowcase';
 import { useCurrency } from '@/context/CurrencyContext';
 
+// ... (Keep FALLBACK_TIERS array exactly as it is) ...
 const FALLBACK_TIERS: PricingTier[] = [
   {
     id: '1',
@@ -73,7 +75,7 @@ export default function HomePage() {
   const [hero, setHero] = useState<SiteContent>({
     key: 'hero',
     title: 'Websites & Web Apps Built for Every Industry.',
-    subtitle: 'Ernesisera · Crafted by Ernesis Digital Tech (CAC)',
+    subtitle: 'Ernesisera · Crafted by Ernesis Digital Tech',
     body: "Tell me what you're building and I'll turn it into a fast, responsive, motion-rich web experience. One solo engineer from concept to launch—with zero agency runaround.",
     image_url:
       'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=80',
@@ -81,6 +83,7 @@ export default function HomePage() {
   const [tiers, setTiers] = useState<PricingTier[]>(FALLBACK_TIERS);
   const [posts, setPosts] = useState<BlogPost[]>([]);
 
+  // ... (Keep useEffect data fetching exactly as it is) ...
   useEffect(() => {
     async function loadHomeData() {
       const { data: heroRow } = await supabase
@@ -109,14 +112,13 @@ export default function HomePage() {
         setPosts(blogRows as BlogPost[]);
       }
     }
-
     loadHomeData();
   }, []);
 
   return (
     <div>
       {/* Conversational Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 pt-12 pb-20 sm:pt-16 lg:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 pt-12 pb-16 sm:pt-16 lg:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 22 }}
@@ -124,12 +126,9 @@ export default function HomePage() {
             transition={{ duration: 0.45 }}
             className="lg:col-span-7"
           >
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-indigo-200 bg-white px-4 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              {hero.subtitle}
-            </div>
+            {/* #1 REMOVED: CAC Block / Hero Subtitle badge */}
 
-            <h1 className="mt-6 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
               {hero.title}
             </h1>
 
@@ -176,7 +175,7 @@ export default function HomePage() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Layers className="h-4 w-4 text-indigo-600" />
-                Pay in ₦ NGN or $ USD (₦{rate.toLocaleString()}/$1)
+                Pay in ₦ NGN or $ USD
               </span>
             </div>
           </motion.div>
@@ -211,7 +210,7 @@ export default function HomePage() {
       </section>
 
       {/* Multi-Industry Section */}
-      <section className="py-20">
+      <section className="py-14"> {/* #2 Tightened from py-20 */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
@@ -225,18 +224,46 @@ export default function HomePage() {
               to explore how I adapt layouts, flows, and features to your niche.
             </p>
           </div>
-
           <div className="mt-10">
             <AnimatedIndustryGrid />
           </div>
         </div>
       </section>
 
-      {/* Portfolio Showcase — ADDED right after Multi-Industry section */}
+      {/* Portfolio Showcase */}
       <PortfolioShowcase />
 
+      {/* #5 ADDED: Final Year Section */}
+      <section className="border-t border-slate-200/80 bg-slate-50 py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-indigo-100 bg-white p-8 shadow-sm sm:p-12 lg:flex lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
+                <GraduationCap className="h-4 w-4" />
+                Final Year Students
+              </span>
+              <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900">
+                Need Help With Your Final Year Project?
+              </h2>
+              <p className="mt-3 text-base text-slate-600">
+                Get professional project writing, technical documentation, and implementation for your final year work at a student-friendly cost. Request free project topics today.
+              </p>
+            </div>
+            <div className="mt-8 shrink-0 lg:mt-0 lg:ml-8">
+              <Link
+                href="/final-year"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+              >
+                Get Project Help
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing Preview Section */}
-      <section className="border-y border-slate-200/80 bg-white py-20">
+      <section className="border-y border-slate-200/80 bg-white py-14"> {/* #2 Tightened */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -253,17 +280,17 @@ export default function HomePage() {
               onClick={toggleCurrency}
               className="w-fit rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50"
             >
-              Showing {currency} · Switch to {currency === 'NGN' ? '$ USD' : '₦ NGN'} (₦1,500 = $1)
+              Showing {currency} · Switch to {currency === 'NGN' ? '$ USD' : '₦ NGN'}
             </button>
           </div>
 
-          <div className="mt-10 grid gap-7 lg:grid-cols-3">
+          <div className="mt-8 grid gap-7 lg:grid-cols-3">
             {tiers.map((tier, index) => (
               <PricingCard key={tier.id} tier={tier} index={index} />
             ))}
           </div>
 
-          <div className="mt-10 text-center">
+          <div className="mt-8 text-center">
             <Link
               href="/pricing"
               className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600 hover:text-indigo-700"
@@ -277,7 +304,7 @@ export default function HomePage() {
 
       {/* Latest Blog Teaser */}
       {posts.length > 0 && (
-        <section className="py-20">
+        <section className="py-14"> {/* #2 Tightened */}
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between">
               <div>
