@@ -2,11 +2,11 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Code2, PhoneCall, ShieldCheck, Radar, GraduationCap } from 'lucide-react'; // Added GraduationCap
+import { PhoneCall, ShieldCheck } from 'lucide-react'; // Removed Code2
 import { useCurrency } from '@/context/CurrencyContext';
 
 export default function Footer() {
-  const { currency, setCurrency } = useCurrency(); // Removed 'rate' to clean up
+  const { currency, setCurrency } = useCurrency();
 
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
@@ -15,8 +15,13 @@ export default function Footer() {
           {/* Brand & CAC */}
           <div className="md:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white">
-                <Code2 className="h-5 w-5" />
+              {/* CHANGED: Replaced Code2 with logo.png */}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+                <img
+                  src="/images/logo.png"
+                  alt="Ernesisera Logo"
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div>
                 <span className="text-lg font-extrabold text-white">
@@ -37,7 +42,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Explore */}
+          {/* Explore - SHORTENED TEXTS */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Explore
@@ -45,35 +50,33 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link href="/pricing" className="hover:text-white transition">
-                  Category Pricing
+                  Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/final-year" className="inline-flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 transition">
-                  <GraduationCap className="h-4 w-4" />
-                  Final Year Projects
+                <Link href="/final-year" className="text-indigo-400 hover:text-indigo-300 transition">
+                  Final Year
                 </Link>
               </li>
               <li>
                 <Link href="/blog" className="hover:text-white transition">
-                  Engineering Blog
+                  Blog
                 </Link>
               </li>
               <li>
                 <Link href="/support" className="hover:text-white transition">
-                  Support & Project Form
+                  Support Form
                 </Link>
               </li>
               <li>
-                <Link href="/track" className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition">
-                  <Radar className="h-3.5 w-3.5" />
-                  Track Your Project
+                <Link href="/track" className="text-emerald-400 hover:text-emerald-300 transition">
+                  Track Project
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Direct Contact & Currency */}
+          {/* Direct Contact & Currency - SPACED OUT */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Direct Line & Currency
@@ -87,10 +90,9 @@ export default function Footer() {
               <PhoneCall className="h-4 w-4" />
               +234 816 948 6462
             </a>
-            {/* #3 REMOVED: Conversion rate text */}
 
-            {/* Kept: Currency Switcher */}
-            <div className="mt-4 inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs font-semibold">
+            {/* Added mt-6 to step down the switcher */}
+            <div className="mt-6 inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setCurrency('NGN')}

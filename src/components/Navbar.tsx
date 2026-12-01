@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Code2, Menu, X, ArrowLeftRight, Sparkles } from 'lucide-react';
+import { Menu, X, ArrowLeftRight, Sparkles } from 'lucide-react'; // Removed Code2
 import { useCurrency } from '@/context/CurrencyContext';
 
 const navLinks = [
@@ -28,9 +28,14 @@ export default function Navbar() {
           <motion.div
             whileHover={{ rotate: 10, scale: 1.08 }}
             transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 text-white shadow-md shadow-indigo-500/20"
+            // CHANGED: Replaced Code2 with logo.png
+            className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-md shadow-indigo-500/20"
           >
-            <Code2 className="h-5 w-5" />
+            <img
+              src="/images/logo.png"
+              alt="Ernesisera Logo"
+              className="h-full w-full object-cover"
+            />
           </motion.div>
           <div className="leading-tight">
             <span className="block text-lg font-extrabold tracking-tight text-slate-900">

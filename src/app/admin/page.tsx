@@ -19,7 +19,11 @@ import {
   ExternalLink,
   Pencil,
   FolderKanban,
-  Search, // <-- ADDED
+  Search,
+  Bold,
+  Italic,
+  Heading,
+  Link as LinkIcon,
 } from 'lucide-react';
 import {
   supabase,
@@ -74,11 +78,16 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>('support');
   const [toast, setToast] = useState('');
 
-  // ADDED: inquiry search & status filters
+  // Inquiry search & status filters
   const [ticketSearch, setTicketSearch] = useState('');
   const [ticketStatusFilter, setTicketStatusFilter] = useState<
     'all' | 'unread' | 'in_review' | 'resolved'
   >('all');
+
+  // Pagination for Support Tickets
+  const [ticketPage, setTicketPage] = useState(0);
+  const [totalTickets, setTotalTickets] = useState(0);
+  const TICKETS_PER_PAGE = 10;
 
   // Quote modal state
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -148,7 +157,10 @@ export default function AdminDashboardPage() {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'support_tickets' },
         (payload) => {
-          setTickets((prev) => [payload.new as SupportTicket, ...prev]);
+          if (ticketPage === 0) {
+            setTickets((prev) => [payload.new as SupportTicket, ...prev].slice(0, TICKETS_PER_PAGE));
+            setTotalTickets((prev) => prev + 1);
+          }
           notify(`New inquiry from ${(payload.new as SupportTicket).full_name}!`);
         }
       )
@@ -157,14 +169,24 @@ export default function AdminDashboardPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [sessionEmail]);
+  }, [sessionEmail, ticketPage]);
 
   async function loadAllAdminData() {
+    const { count } = await supabase
+      .from('support_tickets')
+      .select('*', { count: 'exact', head: true });
+    
+    if (count !== null) setTotalTickets(count);
+
+    const start = ticketPage * TICKETS_PER_PAGE;
+    const end = start + TICKETS_PER_PAGE - 1;
+
     const [tRes, cRes, pRes, bRes, pfRes] = await Promise.all([
       supabase
         .from('support_tickets')
         .select('*')
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .range(start, end),
       supabase.from('site_content').select('*'),
       supabase.from('pricing_tiers').select('*').order('sort_order', { ascending: true }),
       supabase.from('blog_posts').select('*').order('created_at', { ascending: false }),
@@ -272,6 +294,21 @@ export default function AdminDashboardPage() {
     notify('Removed pricing category');
   }
 
+  function insertMarkdown(before: string, after: string = '') {
+    const textarea = document.getElementById('new-post-content') as HTMLTextAreaElement;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const selected = text.substring(start, end);
+    const newText = text.substring(0, start) + before + selected + after + text.substring(end);
+    setNewPostContent(newText);
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + before.length, end + before.length);
+    }, 0);
+  }
+
   async function createBlogPost(e: React.FormEvent) {
     e.preventDefault();
 
@@ -374,8 +411,8 @@ export default function AdminDashboardPage() {
   // ===== END portfolio handlers =====
 
   const unreadCount = tickets.filter((t) => t.status === 'unread').length;
+  const start = ticketPage * TICKETS_PER_PAGE;
 
-  // ADDED: filtered tickets derived from search + status filter
   const filteredTickets = tickets.filter((t) => {
     const matchesStatus =
       ticketStatusFilter === 'all' ? true : t.status === ticketStatusFilter;
@@ -589,10 +626,10 @@ export default function AdminDashboardPage() {
           </button>
         </div>
 
-        {/* TAB 1: SUPPORT NOTIFICATIONS + 1-CLICK WHATSAPP & QUOTE */}
+        {/* TAB 1: SUPPORT NOTIFICATIONS */}
         {activeTab === 'support' && (
           <div className="mt-8 space-y-4">
-            {/* ADDED: Search + status filter bar */}
+            {/* Search + status filter bar */}
             <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -623,7 +660,31 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            {/* CHANGED: empty state + list now respect filteredTickets */}
+            {/* Pagination Controls */}
+            <div className="flex items-center justify-between px-1">
+              <p className="text-xs font-medium text-slate-500">
+                Showing {start + 1}–{Math.min(start + TICKETS_PER_PAGE, totalTickets)} of {totalTickets} inquiries
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={ticketPage === 0}
+                  onClick={() => setTicketPage((p) => p - 1)}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={start + TICKETS_PER_PAGE >= totalTickets}
+                  onClick={() => setTicketPage((p) => p + 1)}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+
             {filteredTickets.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
                 {tickets.length === 0
@@ -1023,14 +1084,39 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setNewPostExcerpt(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm"
               />
-              <textarea
-                rows={5}
-                required
-                placeholder="Full article content..."
-                value={newPostContent}
-                onChange={(e) => setNewPostContent(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm"
-              />
+
+              {/* CHANGED: Content Textarea with Markdown Toolbar */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-slate-700">
+                    Full Content (Markdown) *
+                  </label>
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => insertMarkdown('**', '**')} title="Bold" className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+                      <Bold className="h-4 w-4" />
+                    </button>
+                    <button type="button" onClick={() => insertMarkdown('*', '*')} title="Italic" className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+                      <Italic className="h-4 w-4" />
+                    </button>
+                    <button type="button" onClick={() => insertMarkdown('## ')} title="Heading" className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+                      <Heading className="h-4 w-4" />
+                    </button>
+                    <button type="button" onClick={() => insertMarkdown('[', '](https://)')} title="Link" className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+                      <LinkIcon className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  id="new-post-content"
+                  rows={5}
+                  required
+                  placeholder="Write your article here. Use the buttons above to add bold text, headers, or links..."
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-mono outline-none focus:border-indigo-500"
+                />
+              </div>
+
               <button
                 type="submit"
                 className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700"

@@ -1,7 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react'; // <-- ADDED useEffect
-import { Save, X, Eye, EyeOff } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { 
+  Save, 
+  X, 
+  Eye, 
+  EyeOff, 
+  Bold, 
+  Italic, 
+  Heading, 
+  Link as LinkIcon // <-- ADDED Toolbar Icons
+} from 'lucide-react';
 import { BlogPost, supabase } from '@/lib/supabase';
 import BlogHeroUploader from '@/components/BlogHeroUploader';
 
@@ -26,10 +35,8 @@ export default function BlogPostEditor({
   const [published, setPublished] = useState<boolean>(post.published);
   const [saving, setSaving] = useState(false);
 
-  // ADDED: draft persistence key
   const draftKey = `ernesiser-blog-draft-${post.id}`;
 
-  // ADDED: hydrate from any existing local draft on mount
   useEffect(() => {
     try {
       const raw = localStorage.getItem(draftKey);
@@ -53,7 +60,6 @@ export default function BlogPostEditor({
     }
   }, [draftKey]);
 
-  // ADDED: persist draft on every keystroke
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -71,6 +77,25 @@ export default function BlogPostEditor({
       // Ignore storage quota errors
     }
   }, [draftKey, title, category, excerpt, content, coverImage, published]);
+
+  // ADDED: Markdown formatting helper
+  function insertText(before: string, after: string = '') {
+    const textarea = document.getElementById('blog-content') as HTMLTextAreaElement;
+    if (!textarea) return;
+    
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const selected = text.substring(start, end);
+    
+    const newText = text.substring(0, start) + before + selected + after + text.substring(end);
+    setContent(newText);
+    
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + before.length, end + before.length);
+    }, 0);
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -106,7 +131,6 @@ export default function BlogPostEditor({
       return;
     }
 
-    // ADDED: clear the local draft once the DB save succeeds
     try {
       localStorage.removeItem(draftKey);
     } catch {
@@ -219,16 +243,57 @@ export default function BlogPostEditor({
             />
           </div>
 
+          {/* CHANGED: Full Content with Markdown Toolbar */}
           <div>
-            <label className="text-xs font-bold uppercase text-slate-700">
-              Full Content *
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-bold uppercase text-slate-700">
+                Full Content (Markdown) *
+              </label>
+              
+              <div className="flex gap-1">
+                <button 
+                  type="button" 
+                  onClick={() => insertText('**', '**')} 
+                  title="Bold" 
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+                >
+                  <Bold className="h-4 w-4" />
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => insertText('*', '*')} 
+                  title="Italic" 
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+                >
+                  <Italic className="h-4 w-4" />
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => insertText('## ')} 
+                  title="Heading" 
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+                >
+                  <Heading className="h-4 w-4" />
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => insertText('[', '](https://)')} 
+                  title="Link" 
+                  className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+                >
+                  <LinkIcon className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
             <textarea
-              rows={6}
+              id="blog-content"
+              rows={8}
               required
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
+              placeholder="Write your article here. Use the buttons above to add bold text, headers, or links..."
+              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-mono outline-none focus:border-indigo-500 leading-relaxed"
             />
           </div>
 

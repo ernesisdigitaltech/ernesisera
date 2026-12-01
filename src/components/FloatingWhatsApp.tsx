@@ -14,7 +14,8 @@ export default function FloatingWhatsApp() {
   const whatsappUrl = `https://wa.me/${phone}?text=${defaultMsg}`;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+    // CHANGED: bottom-24 on mobile to clear the bottom nav, md:bottom-5 on desktop
+    <div className="fixed bottom-24 right-5 z-50 flex flex-col items-end gap-2 md:bottom-5">
       <AnimatePresence>
         {showTip && (
           <motion.div

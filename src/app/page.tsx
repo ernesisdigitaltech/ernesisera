@@ -10,7 +10,7 @@ import {
   Zap,
   ShieldCheck,
   BookOpen,
-  GraduationCap, // <-- ADDED
+  GraduationCap,
 } from 'lucide-react';
 import { supabase, PricingTier, BlogPost, SiteContent } from '@/lib/supabase';
 import AnimatedIndustryGrid from '@/components/AnimatedIndustryIcon';
@@ -18,7 +18,6 @@ import PricingCard from '@/components/PricingCard';
 import PortfolioShowcase from '@/components/PortfolioShowcase';
 import { useCurrency } from '@/context/CurrencyContext';
 
-// ... (Keep FALLBACK_TIERS array exactly as it is) ...
 const FALLBACK_TIERS: PricingTier[] = [
   {
     id: '1',
@@ -83,7 +82,6 @@ export default function HomePage() {
   const [tiers, setTiers] = useState<PricingTier[]>(FALLBACK_TIERS);
   const [posts, setPosts] = useState<BlogPost[]>([]);
 
-  // ... (Keep useEffect data fetching exactly as it is) ...
   useEffect(() => {
     async function loadHomeData() {
       const { data: heroRow } = await supabase
@@ -126,8 +124,6 @@ export default function HomePage() {
             transition={{ duration: 0.45 }}
             className="lg:col-span-7"
           >
-            {/* #1 REMOVED: CAC Block / Hero Subtitle badge */}
-
             <h1 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
               {hero.title}
             </h1>
@@ -180,20 +176,22 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          {/* Visual Showcase Card */}
+          {/* Visual Showcase Card - ADDED eager loading & min-height to fix white flash */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="lg:col-span-5"
           >
-            <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-900 shadow-2xl">
+            <div className="relative min-h-[320px] overflow-hidden rounded-3xl border border-slate-200 bg-slate-900 shadow-2xl">
               <img
                 src={
                   hero.image_url ||
                   'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=80'
                 }
                 alt="Ernesisera web engineering workspace"
+                loading="eager"
+                decoding="async"
                 className="h-80 w-full object-cover opacity-90 sm:h-96"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-transparent p-6 text-white">
@@ -210,7 +208,7 @@ export default function HomePage() {
       </section>
 
       {/* Multi-Industry Section */}
-      <section className="py-14"> {/* #2 Tightened from py-20 */}
+      <section className="py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
@@ -233,7 +231,7 @@ export default function HomePage() {
       {/* Portfolio Showcase */}
       <PortfolioShowcase />
 
-      {/* #5 ADDED: Final Year Section */}
+      {/* Final Year Section */}
       <section className="border-t border-slate-200/80 bg-slate-50 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl border border-indigo-100 bg-white p-8 shadow-sm sm:p-12 lg:flex lg:items-center lg:justify-between">
@@ -263,7 +261,7 @@ export default function HomePage() {
       </section>
 
       {/* Pricing Preview Section */}
-      <section className="border-y border-slate-200/80 bg-white py-14"> {/* #2 Tightened */}
+      <section className="border-y border-slate-200/80 bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -304,7 +302,7 @@ export default function HomePage() {
 
       {/* Latest Blog Teaser */}
       {posts.length > 0 && (
-        <section className="py-14"> {/* #2 Tightened */}
+        <section className="py-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between">
               <div>
