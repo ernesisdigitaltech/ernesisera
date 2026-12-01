@@ -57,9 +57,7 @@ export default function PricingCard({ tier, index = 0 }: PricingCardProps) {
             </span>
             <span className="text-xs font-medium text-slate-500">starting</span>
           </div>
-          <p className="mt-1 text-xs font-medium text-emerald-700">
-            {secondaryLabel} · Rate: ₦1,500 = $1
-          </p>
+        
           <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
             <Clock className="h-3.5 w-3.5 text-indigo-500" />
             Est. delivery: {tier.delivery_timeline}

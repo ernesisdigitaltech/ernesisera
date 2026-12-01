@@ -26,7 +26,7 @@ export default async function OpengraphImage() {
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
-        {/* Top Row: Brand & CAC Badge */}
+        {/* Top Row: Brand & Badge */}
         <div
           style={{
             display: 'flex',
@@ -74,7 +74,7 @@ export default async function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            Ernesis Digital Tech · CAC Registered
+            Ernesis Digital Tech · Registered
           </div>
         </div>
 
@@ -115,9 +115,6 @@ export default async function OpengraphImage() {
           }}
         >
           <span>WhatsApp: +234 816 948 6462</span>
-          <span style={{ color: '#34d399', fontWeight: 700 }}>
-            Rate: ₦1,500 = $1 USD
-          </span>
         </div>
       </div>
     ),

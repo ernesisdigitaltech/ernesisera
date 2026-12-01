@@ -38,7 +38,7 @@ export default function BlogPostClient({ post }: { post: BlogPost }) {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-6">
           <div className="text-xs font-medium text-slate-500">
-            Ernesisera · Ernesis Digital Tech (CAC) · {post.read_time}
+            Ernesisera · Ernesis Digital Tech · {post.read_time}
           </div>
 
           <ShareArticleButton

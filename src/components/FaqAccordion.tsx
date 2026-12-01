@@ -13,7 +13,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'How does NGN and USD pricing work at Ernesisera?',
     answer:
-      'All base packages and add-ons are anchored in Naira (NGN) and convert automatically to US Dollars (USD) at a clear fixed studio rate of ₦1,500 = $1 USD so local and international clients can plan budgets with zero guesswork.',
+      'All base packages and add-ons are anchored in Naira (NGN) and convert automatically to US Dollars (USD) at a clear fixed studio rate so local and international clients can plan budgets with zero guesswork.',
   },
   {
     question: 'How are payments and milestones structured?',
@@ -64,7 +64,7 @@ export default function FaqAccordion() {
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
             Everything you need to know about working with Ernesisera &amp;
-            Ernesis Digital Tech (CAC).
+            Ernesis Digital Tech.
           </p>
         </div>
 

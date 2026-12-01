@@ -148,7 +148,7 @@ export default function QuoteInvoiceModal({
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                CAC Registered Business
+                Registered Business
               </span>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
                 Ernesis Digital Tech
@@ -329,7 +329,7 @@ export default function QuoteInvoiceModal({
           </div>
 
           <p className="mt-8 text-center text-[11px] text-slate-400">
-            Issued by Ernesis Digital Tech (CAC Registered) · Ernesisera Web Engineering
+            Issued by Ernesis Digital Tech (egistered) · Ernesisera Web Engineering
           </p>
         </div>
       </div>

@@ -40,7 +40,7 @@ export default function AboutPage() {
   const [about, setAbout] = useState<SiteContent>({
     key: 'about',
     title: 'One Dedicated Engineer. Zero Agency Bloat.',
-    subtitle: 'Ernesis Digital Tech — CAC Registered',
+    subtitle: 'Ernesis Digital Tech — Registered',
     body: 'I founded Ernesisera under Ernesis Digital Tech to give businesses, startups, and founders direct access to senior-level full-stack execution. Whether you need a crisp landing page, an e-commerce store with Nigerian and global payments, or a custom web portal, you work directly with the person writing the code.',
     image_url:
       'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80',

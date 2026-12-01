@@ -85,7 +85,7 @@ function SupportFormContent() {
             <div className="mt-8 space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
                 <ShieldCheck className="h-4 w-4" />
-                Ernesis Digital Tech (CAC Registered)
+                Ernesis Digital Tech
               </div>
               <p className="text-sm text-slate-600">
                 Prefer instant messaging? You can also tap below to chat

@@ -34,7 +34,7 @@ export default async function BlogPostOpengraphImage({
   const readTime = post?.read_time || '4 min read';
   const excerpt =
     post?.excerpt ||
-    'Practical insights from Ernesisera by Ernesis Digital Tech (CAC).';
+    'Practical insights from Ernesisera by Ernesis Digital Tech.';
 
   return new ImageResponse(
     (
@@ -118,7 +118,7 @@ export default async function BlogPostOpengraphImage({
             color: '#94a3b8',
           }}
         >
-          <span>CAC Registered · ernesisera.vercel.app</span>
+          <span>Registered · ernesisera.vercel.app</span>
           <span style={{ color: '#6ee7b7', fontWeight: 700 }}>
             +234 816 948 6462
           </span>

@@ -141,9 +141,6 @@ export default function CostEstimator({ tiers }: CostEstimatorProps) {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-indigo-50 px-4 py-3 text-xs font-semibold text-indigo-800">
-          Live rate: <strong>₦1,500 = $1 USD</strong>
-        </div>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
@@ -302,7 +299,7 @@ export default function CostEstimator({ tiers }: CostEstimatorProps) {
 
             <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
               Final pricing may adjust based on exact custom workflows. Issued by
-              Ernesis Digital Tech (CAC).
+              Ernesis Digital Tech.
             </p>
           </div>
         </div>

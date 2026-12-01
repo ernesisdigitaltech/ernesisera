@@ -163,7 +163,7 @@ export default function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-6 text-xs font-semibold text-slate-600">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                Ernesis Digital Tech (CAC)
+                Ernesis Digital Tech
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Zap className="h-4 w-4 text-amber-500" />

@@ -2,20 +2,16 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { PhoneCall, ShieldCheck } from 'lucide-react'; // Removed Code2
-import { useCurrency } from '@/context/CurrencyContext';
+import { PhoneCall, ShieldCheck } from 'lucide-react';
 
 export default function Footer() {
-  const { currency, setCurrency } = useCurrency();
-
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
-          {/* Brand & CAC */}
+          {/* Brand */}
           <div className="md:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              {/* CHANGED: Replaced Code2 with logo.png */}
               <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
                 <img
                   src="/images/logo.png"
@@ -26,9 +22,6 @@ export default function Footer() {
               <div>
                 <span className="text-lg font-extrabold text-white">
                   Ernesis<span className="text-indigo-400">era</span>
-                </span>
-                <span className="block text-xs text-slate-400">
-                  Operated by Ernesis Digital Tech (CAC Registered)
                 </span>
               </div>
             </Link>
@@ -42,7 +35,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Explore - SHORTENED TEXTS */}
+          {/* Explore */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Explore
@@ -76,10 +69,10 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Direct Contact & Currency - SPACED OUT */}
+          {/* Direct Contact */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-              Direct Line & Currency
+              Direct Line
             </h4>
             <a
               href="https://wa.me/2348169486462"
@@ -90,32 +83,9 @@ export default function Footer() {
               <PhoneCall className="h-4 w-4" />
               +234 816 948 6462
             </a>
-
-            {/* Added mt-6 to step down the switcher */}
-            <div className="mt-6 inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setCurrency('NGN')}
-                className={`rounded-lg px-3 py-1.5 transition ${
-                  currency === 'NGN'
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Naira (₦)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency('USD')}
-                className={`rounded-lg px-3 py-1.5 transition ${
-                  currency === 'USD'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Dollar ($)
-              </button>
-            </div>
+            <p className="mt-2 text-xs text-slate-400">
+              Available Monday - Saturday
+            </p>
           </div>
         </div>
 

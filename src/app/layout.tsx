@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   ),
   title: 'Ernesisera | Websites & Web Apps by Ernesis Digital Tech',
   description:
-    'Solo web developer building responsive, animated, high-converting websites across all industries. Powered by Ernesis Digital Tech (CAC).',
+    'Solo web developer building responsive, animated, high-converting websites across all industries. Powered by Ernesis Digital Tech.',
 };
 
 export default function RootLayout({

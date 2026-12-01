@@ -72,14 +72,14 @@ insert into public.site_content (key, title, subtitle, body, image_url) values
 (
   'hero',
   'Websites & Web Apps Built for Every Industry.',
-  'Ernesisera · Crafted by Ernesis Digital Tech (CAC)',
+  'Ernesisera · Crafted by Ernesis Digital Tech',
   'I am a solo developer building fast, conversational, conversion-ready websites and custom web platforms across fintech, retail, healthcare, real estate, education, and beyond.',
   'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=80'
 ),
 (
   'about',
   'One Dedicated Engineer. Zero Agency Bloat.',
-  'Ernesis Digital Tech — CAC Registered',
+  'Ernesis Digital Tech — Registered',
   'When you work with Ernesisera, you talk directly to the developer designing, coding, and shipping your product. Every layout is responsive, animated with purpose, and built to scale.',
   'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80'
 )

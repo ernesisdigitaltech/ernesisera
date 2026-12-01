@@ -82,7 +82,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={toggleCurrency}
-            title="Switch currency (₦1,500 = $1)"
+            title="Switch currency"
             className="group flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/60"
           >
             <span
