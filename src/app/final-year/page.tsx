@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { GraduationCap, Send, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { GraduationCap, Send, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 export default function FinalYearPage() {
@@ -78,7 +78,6 @@ export default function FinalYearPage() {
             {/* Left Info */}
             <div className="lg:col-span-5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
                 Final Year Support
               </span>
               <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">

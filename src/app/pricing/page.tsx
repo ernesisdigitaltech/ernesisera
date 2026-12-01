@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeftRight, Sparkles, HelpCircle } from 'lucide-react';
+import { ArrowLeftRight, HelpCircle } from 'lucide-react';
 import { supabase, PricingTier } from '@/lib/supabase';
 import PricingCard from '@/components/PricingCard';
 import CostEstimator from '@/components/CostEstimator';
@@ -103,7 +103,6 @@ export default function PricingPage() {
           className="mx-auto max-w-3xl text-center"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
-            <Sparkles className="h-3.5 w-3.5" />
             Ernesisera · Transparent Packages
           </span>
           <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">

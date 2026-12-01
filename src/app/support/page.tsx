@@ -7,7 +7,6 @@ import {
   Send,
   CheckCircle2,
   MessageCircle,
-  Sparkles,
   ShieldCheck,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -70,7 +69,6 @@ function SupportFormContent() {
           {/* Left conversational info */}
           <div className="lg:col-span-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
-              <Sparkles className="h-3.5 w-3.5" />
               Easy Support & Project Desk
             </span>
             <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">

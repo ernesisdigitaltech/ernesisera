@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowLeftRight, Sparkles } from 'lucide-react'; // Removed Code2
+import { Menu, X, ArrowLeftRight } from 'lucide-react'; // Removed Code2
 import { useCurrency } from '@/context/CurrencyContext';
 
 const navLinks = [
@@ -110,7 +110,6 @@ export default function Navbar() {
             href="/support"
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-600"
           >
-            <Sparkles className="h-4 w-4 text-amber-300" />
             Start Project
           </Link>
         </div>
@@ -161,7 +160,6 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white"
                 >
-                  <Sparkles className="h-4 w-4" />
                   Request a Website Quote
                 </Link>
               </div>

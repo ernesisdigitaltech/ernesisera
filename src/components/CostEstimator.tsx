@@ -8,7 +8,6 @@ import {
   Check,
   MessageCircle,
   ArrowRight,
-  Sparkles,
 } from 'lucide-react';
 import { PricingTier } from '@/lib/supabase';
 import { useCurrency } from '@/context/CurrencyContext';
@@ -234,7 +233,6 @@ export default function CostEstimator({ tiers }: CostEstimatorProps) {
         <div className="lg:col-span-5">
           <div className="sticky top-24 rounded-3xl bg-slate-950 p-7 text-white shadow-2xl">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-400">
-              <Sparkles className="h-4 w-4" />
               Estimated Summary
             </div>
 
