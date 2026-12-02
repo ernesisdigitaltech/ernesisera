@@ -31,7 +31,7 @@ export default function Footer() {
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
               <ShieldCheck className="h-4 w-4" />
-              Ernesis Digital Tech · CAC Verified Business
+              Ernesis Digital Tech · Verified Business
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation'; // <-- ADDED
 import {
   Bell,
   FileText,
@@ -11,7 +12,6 @@ import {
   Save,
   Trash2,
   CheckCircle2,
-  Lock,
   UploadCloud,
   MessageCircle,
   FileSpreadsheet,
@@ -69,11 +69,11 @@ function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
 }
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
+  
+  // We still keep sessionEmail to display "Signed in as..."
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [authError, setAuthError] = useState('');
 
   const [activeTab, setActiveTab] = useState<AdminTab>('support');
   const [toast, setToast] = useState('');
@@ -134,18 +134,27 @@ export default function AdminDashboardPage() {
     setTimeout(() => setToast(''), 3500);
   }
 
+  // CHANGED: Simplified auth check. Middleware handles the redirect if not logged in.
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      setSessionEmail(data.session?.user?.email ?? null);
-      setAuthLoading(false);
+      if (data.session?.user?.email) {
+        setSessionEmail(data.session.user.email);
+        setAuthLoading(false);
+      } else {
+        router.push('/login');
+      }
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
-      setSessionEmail(session?.user?.email ?? null);
+      if (session?.user?.email) {
+        setSessionEmail(session.user.email);
+      } else {
+        router.push('/login');
+      }
     });
 
     return () => listener.subscription.unsubscribe();
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!sessionEmail) return;
@@ -203,18 +212,10 @@ export default function AdminDashboardPage() {
     if (pfRes.data) setProjects(pfRes.data as PortfolioProject[]);
   }
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setAuthError('');
-    const { error } = await supabase.auth.signInWithPassword({
-      email: loginEmail.trim(),
-      password: loginPassword,
-    });
-    if (error) setAuthError(error.message);
-  }
-
+  // CHANGED: Redirect to login after sign out
   async function handleLogout() {
     await supabase.auth.signOut();
+    router.push('/login');
   }
 
   async function uploadImageFile(file: File): Promise<string | null> {
@@ -433,66 +434,11 @@ export default function AdminDashboardPage() {
     return matchesStatus && haystack.includes(q);
   });
 
+  // CHANGED: Replaced the login form UI with a simple loading spinner
   if (authLoading) {
     return (
-      <div className="p-20 text-center text-sm text-slate-500">
-        Checking admin session...
-      </div>
-    );
-  }
-
-  if (!sessionEmail) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-20">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white">
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-center text-2xl font-black text-slate-900">
-            Ernesisera Admin
-          </h1>
-          <p className="mt-1 text-center text-xs text-slate-500">
-            Ernesis Digital Tech · Authorized Access Only
-          </p>
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-700">
-                Admin Email
-              </label>
-              <input
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-700">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
-              />
-            </div>
-            {authError && (
-              <p className="rounded-lg bg-rose-50 p-2.5 text-xs font-semibold text-rose-700">
-                {authError}
-              </p>
-            )}
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700"
-            >
-              Sign In to Dashboard
-            </button>
-          </form>
-        </div>
+      <div className="flex h-[80vh] items-center justify-center p-20 text-sm font-bold text-slate-500">
+        Verifying secure session...
       </div>
     );
   }
