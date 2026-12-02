@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Lock, ShieldCheck } from 'lucide-react';
 
+const ADMIN_EMAIL = 'admin@ernesisera.com'; // <-- RESTRICTED EMAIL
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -17,7 +19,15 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
 
-    const { error } = await supabase.auth.signInWithPassword({
+    // 1. Client-side email check
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
+      setError('Unauthorized email. Access denied.');
+      setLoading(false);
+      return;
+    }
+
+    // 2. Authenticate with Supabase
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password: password,
     });
@@ -28,9 +38,17 @@ export default function LoginPage() {
       return;
     }
 
-    // If login is successful, push to the admin dashboard
+    // 3. Double-check the returned user object
+    if (data.user?.email !== ADMIN_EMAIL) {
+      await supabase.auth.signOut();
+      setError('Unauthorized account.');
+      setLoading(false);
+      return;
+    }
+
+    // Success
     router.push('/admin');
-    router.refresh(); // Forces the middleware to re-evaluate
+    router.refresh();
   }
 
   return (

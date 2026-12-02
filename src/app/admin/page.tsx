@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation'; // <-- ADDED
+import { useRouter } from 'next/navigation';
 import {
   Bell,
   FileText,
@@ -38,6 +38,8 @@ import BlogHeroUploader from '@/components/BlogHeroUploader';
 import BlogPostEditor from '@/components/BlogPostEditor';
 import ProjectTrackerManager from '@/components/ProjectTrackerManager';
 
+const ADMIN_EMAIL = 'admin@ernesisera.com'; // <-- RESTRICTED EMAIL
+
 type AdminTab = 'support' | 'content' | 'pricing' | 'blog' | 'portfolio' | 'tracker';
 
 function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
@@ -71,7 +73,6 @@ function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
 export default function AdminDashboardPage() {
   const router = useRouter();
   
-  // We still keep sessionEmail to display "Signed in as..."
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
 
@@ -134,19 +135,23 @@ export default function AdminDashboardPage() {
     setTimeout(() => setToast(''), 3500);
   }
 
-  // CHANGED: Simplified auth check. Middleware handles the redirect if not logged in.
+  // CHANGED: Strict email validation on mount
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user?.email) {
-        setSessionEmail(data.session.user.email);
+      const userEmail = data.session?.user?.email;
+      
+      if (userEmail === ADMIN_EMAIL) {
+        setSessionEmail(userEmail);
         setAuthLoading(false);
       } else {
+        // If they are logged in but NOT the admin, sign them out and redirect
+        if (data.session) supabase.auth.signOut();
         router.push('/login');
       }
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session?.user?.email) {
+      if (session?.user?.email === ADMIN_EMAIL) {
         setSessionEmail(session.user.email);
       } else {
         router.push('/login');
@@ -212,7 +217,6 @@ export default function AdminDashboardPage() {
     if (pfRes.data) setProjects(pfRes.data as PortfolioProject[]);
   }
 
-  // CHANGED: Redirect to login after sign out
   async function handleLogout() {
     await supabase.auth.signOut();
     router.push('/login');
@@ -434,7 +438,6 @@ export default function AdminDashboardPage() {
     return matchesStatus && haystack.includes(q);
   });
 
-  // CHANGED: Replaced the login form UI with a simple loading spinner
   if (authLoading) {
     return (
       <div className="flex h-[80vh] items-center justify-center p-20 text-sm font-bold text-slate-500">
