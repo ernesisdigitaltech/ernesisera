@@ -1,7 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Plus, Save, Trash2, Copy, Check, MessageSquarePlus } from 'lucide-react';
+import { 
+  Plus, 
+  Save, 
+  Trash2, 
+  Copy, 
+  Check, 
+  MessageSquarePlus,
+  Send // <-- ADDED WhatsApp icon
+} from 'lucide-react';
 import { supabase, ClientProject, ProjectMilestone } from '@/lib/supabase';
 
 interface ProjectTrackerManagerProps {
@@ -80,7 +88,7 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
       .from('client_projects')
       .update({
         current_stage: proj.current_stage,
-        progress_percent: proj.progress_percent, // Now manually controlled by the input
+        progress_percent: proj.progress_percent,
         staging_url: proj.staging_url,
         balance_ngn: Number(proj.balance_ngn),
         client_note: proj.client_note,
@@ -111,7 +119,7 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
     setTimeout(() => setCopiedId(null), 2000);
   }
 
-  function copyClientWelcome(proj: ClientProject) {
+  function getWelcomeText(proj: ClientProject) {
     const baseUrl =
       typeof window !== 'undefined'
         ? window.location.origin
@@ -124,7 +132,7 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
       maximumFractionDigits: 2,
     });
 
-    const welcomeText = [
+    return [
       `Hello ${proj.client_name}, welcome to Ernesisera (Ernesis Digital Tech · CAC)!`,
       `Project: ${proj.project_title}`,
       `Tracking Code: ${proj.tracking_code}`,
@@ -132,11 +140,21 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
       `Current Stage: ${proj.current_stage} (${proj.progress_percent}%)`,
       `Remaining Balance: ₦${proj.balance_ngn.toLocaleString('en-NG')} (≈ $${balanceUsd} USD at ₦1,500 = $1)`,
     ].join('\n');
+  }
 
+  function copyClientWelcome(proj: ClientProject) {
+    const welcomeText = getWelcomeText(proj);
     navigator.clipboard?.writeText(welcomeText);
     setCopiedMsgId(proj.id);
     onNotify(`Copied onboarding message for ${proj.tracking_code}`);
     setTimeout(() => setCopiedMsgId(null), 2200);
+  }
+
+  // ADDED: Direct WhatsApp Send function
+  function sendClientWelcomeWhatsApp(proj: ClientProject) {
+    const welcomeText = getWelcomeText(proj);
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(welcomeText)}`;
+    window.open(whatsappUrl, '_blank');
   }
 
   return (
@@ -187,6 +205,10 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
               </div>
 
               <div className="flex items-center gap-1">
+                {/* CHANGED: Added WhatsApp Send button */}
+                <button type="button" onClick={() => sendClientWelcomeWhatsApp(proj)} title="Send onboarding message via WhatsApp" className="rounded-lg border border-slate-200 p-2 text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50">
+                  <Send className="h-4 w-4" />
+                </button>
                 <button type="button" onClick={() => copyClientWelcome(proj)} title="Copy onboarding message" className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-emerald-600">
                   {copiedMsgId === proj.id ? <Check className="h-4 w-4 text-emerald-600" /> : <MessageSquarePlus className="h-4 w-4" />}
                 </button>
@@ -215,7 +237,6 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
                 </select>
               </div>
               
-              {/* ADDED: Manual Progress Percentage Input */}
               <div>
                 <label className="text-[11px] font-bold text-slate-500">Progress (%)</label>
                 <input type="number" min="0" max="100" value={proj.progress_percent} onChange={(e) => {

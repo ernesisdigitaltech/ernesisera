@@ -115,7 +115,6 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Conversational Hero */}
       <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 pt-12 pb-16 sm:pt-16 lg:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <motion.div
@@ -132,7 +131,6 @@ export default function HomePage() {
               {hero.body}
             </p>
 
-            {/* Conversational Prompt Box */}
             <div className="mt-7 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600">
                 <MessageSquareHeart className="h-4 w-4" />
@@ -159,7 +157,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Trust strip */}
             <div className="mt-7 flex flex-wrap items-center gap-6 text-xs font-semibold text-slate-600">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
@@ -176,7 +173,6 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          {/* Visual Showcase Card - ADDED eager loading & min-height to fix white flash */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -207,7 +203,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Multi-Industry Section */}
       <section className="py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
@@ -228,10 +223,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Portfolio Showcase */}
       <PortfolioShowcase />
 
-      {/* Final Year Section */}
       <section className="border-t border-slate-200/80 bg-slate-50 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl border border-indigo-100 bg-white p-8 shadow-sm sm:p-12 lg:flex lg:items-center lg:justify-between">
@@ -260,7 +253,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Pricing Preview Section */}
       <section className="border-y border-slate-200/80 bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -300,7 +292,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Latest Blog Teaser */}
       {posts.length > 0 && (
         <section className="py-14">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -335,6 +326,8 @@ export default function HomePage() {
                       'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1000&q=80'
                     }
                     alt={post.title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                   <div className="p-5">

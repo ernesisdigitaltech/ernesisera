@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 import { BlogPost } from '@/lib/supabase';
 import ShareArticleButton from '@/components/ShareArticleButton';
-import MarkdownRenderer from '@/components/MarkdownRenderer'; // <-- ADDED
+import MarkdownRenderer from '@/components/MarkdownRenderer';
 
 export default function BlogPostClient({ post }: { post: BlogPost }) {
   return (
@@ -52,11 +52,12 @@ export default function BlogPostClient({ post }: { post: BlogPost }) {
           <img
             src={post.cover_image}
             alt={post.title}
+            loading="lazy"
+            decoding="async"
             className="mt-8 h-72 w-full rounded-3xl object-cover shadow-lg sm:h-96"
           />
         )}
 
-        {/* CHANGED: Replaced the raw text renderer with the Markdown Renderer */}
         <div className="mt-8">
           <MarkdownRenderer content={post.content} />
         </div>

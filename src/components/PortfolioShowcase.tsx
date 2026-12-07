@@ -115,7 +115,6 @@ export default function PortfolioShowcase() {
           </Link>
         </div>
 
-        {/* Industry Filter Pills */}
         <div className="mt-8 flex flex-wrap gap-2">
           {industries.map((ind) => {
             const active = selectedIndustry === ind;
@@ -136,7 +135,6 @@ export default function PortfolioShowcase() {
           })}
         </div>
 
-        {/* Projects Grid */}
         <div className="mt-10 grid gap-7 md:grid-cols-2">
           {filtered.map((project, idx) => (
             <motion.div
@@ -155,6 +153,8 @@ export default function PortfolioShowcase() {
                     'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1200&q=80'
                   }
                   alt={project.title}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute top-4 left-4 flex flex-wrap gap-2">

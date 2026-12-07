@@ -9,7 +9,7 @@ import {
   Bold, 
   Italic, 
   Heading, 
-  Link as LinkIcon // <-- ADDED Toolbar Icons
+  Link as LinkIcon 
 } from 'lucide-react';
 import { BlogPost, supabase } from '@/lib/supabase';
 import BlogHeroUploader from '@/components/BlogHeroUploader';
@@ -78,7 +78,6 @@ export default function BlogPostEditor({
     }
   }, [draftKey, title, category, excerpt, content, coverImage, published]);
 
-  // ADDED: Markdown formatting helper
   function insertText(before: string, after: string = '') {
     const textarea = document.getElementById('blog-content') as HTMLTextAreaElement;
     if (!textarea) return;
@@ -190,10 +189,17 @@ export default function BlogPostEditor({
                 onChange={(e) => setCategory(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
               >
-                <option>Engineering</option>
-                <option>Workflow</option>
-                <option>Business</option>
+                {/* CHANGED: Updated to 10 categories */}
                 <option>UI & Motion</option>
+                <option>Development</option>
+                <option>Business</option>
+                <option>Technology</option>
+                <option>AI & Automation</option>
+                <option>Tutorials</option>
+                <option>Tools & Resources</option>
+                <option>Freelancing</option>
+                <option>SEO & Performance</option>
+                <option>Career & Learning</option>
               </select>
             </div>
 
@@ -243,7 +249,6 @@ export default function BlogPostEditor({
             />
           </div>
 
-          {/* CHANGED: Full Content with Markdown Toolbar */}
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-bold uppercase text-slate-700">

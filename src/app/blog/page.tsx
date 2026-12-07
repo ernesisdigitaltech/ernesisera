@@ -9,6 +9,20 @@ import Pagination from '@/components/Pagination';
 
 const PAGE_SIZE = 6;
 
+const CATEGORIES = [
+  'All',
+  'UI & Motion',
+  'Development',
+  'Business',
+  'Technology',
+  'AI & Automation',
+  'Tutorials',
+  'Tools & Resources',
+  'Freelancing',
+  'SEO & Performance',
+  'Career & Learning'
+];
+
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [page, setPage] = useState(1);
@@ -47,7 +61,6 @@ export default function BlogPage() {
   }, [page, selectedCategory, search]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const categories = ['All', 'Engineering', 'Workflow', 'Business', 'UI & Motion'];
 
   return (
     <div className="py-16 sm:py-20">
@@ -65,10 +78,9 @@ export default function BlogPage() {
           </p>
         </div>
 
-        {/* Search & Filter */}
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
+            {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -102,7 +114,6 @@ export default function BlogPage() {
           </div>
         </div>
 
-        {/* Posts Grid */}
         {loading ? (
           <div className="mt-12 grid gap-7 md:grid-cols-3">
             {[1, 2, 3].map((n) => (
@@ -135,6 +146,8 @@ export default function BlogPage() {
                       'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1000&q=80'
                     }
                     alt={post.title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-48 w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 </Link>
