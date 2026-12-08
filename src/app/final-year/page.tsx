@@ -86,7 +86,7 @@ export default function FinalYearPage() {
                 Ace Your Final Year Project
               </h1>
               <p className="mt-4 text-base leading-relaxed text-slate-600">
-                I offer professional project writing, software implementation, and documentation at student-friendly rates.
+                Our team offers professional project writing, software implementation, and documentation at student-friendly rates.
               </p>
               
               <div className="mt-8 space-y-4 rounded-3xl border border-slate-200 bg-slate-50 p-6">
@@ -94,7 +94,7 @@ export default function FinalYearPage() {
                   <GraduationCap className="mt-0.5 h-5 w-5 text-indigo-600" />
                   <p className="text-sm text-slate-700 font-medium">
                     <strong className="text-slate-900 block mb-1">Free Topics</strong>
-                    Need ideas? Submit the form with the "Topic" field blank and I'll send you curated topics for your department.
+                    Need ideas? Submit the form with the "Topic" field blank and we'll send you curated topics for your department.
                   </p>
                 </div>
                 <div className="flex items-start gap-3">

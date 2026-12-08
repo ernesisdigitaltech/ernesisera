@@ -156,8 +156,8 @@ export default function PricingPage() {
                 Not sure which category fits your project?
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                Tell me what you want your customers to do on the site, and I’ll
-                send a clear breakdown in Naira or Dollars.
+                Tell us what you want your customers to do on the site, and we'll
+  send a clear breakdown in Naira or Dollars.
               </p>
             </div>
           </div>

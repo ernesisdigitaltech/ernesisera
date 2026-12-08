@@ -60,7 +60,7 @@ function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
   const text = encodeURIComponent(
     `Hello ${ticket.full_name}, thank you for reaching out to Ernesisera (Ernesis Digital Tech) regarding your ${ticket.industry} project${
       ticket.budget_tier ? ` — ${ticket.budget_tier}${priceHint}` : ''
-    }. I have reviewed your brief and would love to discuss the next steps with you.`
+    }. Our team has reviewed your brief and we would love to discuss the next steps with you.`
   );
 
   return normalized
@@ -606,7 +606,13 @@ export default function AdminDashboardPage() {
                 <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                   <div className="flex items-start gap-3">
                     {p.cover_image && (
-                      <img src={p.cover_image} alt={p.title} className="h-16 w-24 shrink-0 rounded-lg object-cover" />
+                      <img
+                        src={p.cover_image}
+                        alt={p.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-16 w-24 shrink-0 rounded-lg object-cover"
+                      />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

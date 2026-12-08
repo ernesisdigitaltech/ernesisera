@@ -134,6 +134,7 @@ export default function ProjectTrackerManager({ onNotify }: ProjectTrackerManage
 
     return [
       `Hello ${proj.client_name}, welcome to Ernesisera (Ernesis Digital Tech · CAC)!`,
+      `We are excited to get started on your project.`,
       `Project: ${proj.project_title}`,
       `Tracking Code: ${proj.tracking_code}`,
       `Live Progress Tracker: ${trackerUrl}`,

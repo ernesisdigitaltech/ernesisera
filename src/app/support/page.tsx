@@ -76,8 +76,8 @@ function SupportFormContent() {
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
               Fill out this quick form—takes under 60 seconds. Your message goes
-              straight to my Ernesisera admin inbox so I can review and reply
-              promptly.
+  straight to our Service Provider inbox so our team can review and reply
+  promptly.
             </p>
 
             <div className="mt-8 space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

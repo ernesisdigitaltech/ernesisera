@@ -75,7 +75,7 @@ export default function HomePage() {
     key: 'hero',
     title: 'Websites & Web Apps Built for Every Industry.',
     subtitle: 'Ernesisera · Crafted by Ernesis Digital Tech',
-    body: "Tell me what you're building and I'll turn it into a fast, responsive, motion-rich web experience. One solo engineer from concept to launch—with zero agency runaround.",
+    body: "Tell us what you're building and we'll turn it into a fast, responsive, motion-rich web experience. A dedicated engineering team from concept to launch—with zero agency runaround.",
     image_url:
       'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=80',
   });
@@ -192,7 +192,7 @@ export default function HomePage() {
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-transparent p-6 text-white">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                  Solo Developer · Multi-Industry Ready
+                  Lean Engineering Team · Multi-Industry Ready
                 </p>
                 <p className="mt-1 text-lg font-bold">
                   From sleek landing pages to full-stack web apps

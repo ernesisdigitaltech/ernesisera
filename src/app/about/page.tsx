@@ -9,6 +9,9 @@ import {
   Rocket,
   HeartHandshake,
   ArrowRight,
+  Users,
+  Code2,
+  Sparkles,
 } from 'lucide-react';
 import { supabase, SiteContent } from '@/lib/supabase';
 
@@ -16,32 +19,50 @@ const WORKFLOW_STEPS = [
   {
     step: '01',
     title: 'Conversational Discovery',
-    desc: 'We discuss your industry, target audience, and goals directly—no middlemen or bloated briefs.',
+    desc: 'We discuss your industry, target audience, and goals directly with our lead engineer—no middlemen or bloated briefs.',
     icon: HeartHandshake,
     color: 'from-indigo-500 to-blue-600',
   },
   {
     step: '02',
     title: 'Interactive UI & Architecture',
-    desc: 'I craft mobile-first layouts, smooth transitions, and a clean database structure tailored to your workflow.',
+    desc: 'Our team crafts mobile-first layouts, smooth transitions, and a clean database structure tailored to your workflow.',
     icon: Terminal,
     color: 'from-violet-500 to-purple-600',
   },
   {
     step: '03',
     title: 'Deployment, APK & Handover',
-    desc: 'Your site launches on fast cloud hosting with an admin dashboard so you stay in full control.',
+    desc: 'Your site launches on fast cloud hosting with an admin dashboard so your team stays in full control.',
     icon: Rocket,
     color: 'from-emerald-500 to-teal-600',
+  },
+];
+
+const TEAM_VALUES = [
+  {
+    title: 'Direct Communication',
+    desc: 'No account managers. You speak directly with the engineers building your product.',
+    icon: Users,
+  },
+  {
+    title: 'Engineering Excellence',
+    desc: 'Clean code, scalable databases, and modern frameworks that grow with your business.',
+    icon: Code2,
+  },
+  {
+    title: 'Motion & Craft',
+    desc: 'We believe software should feel alive. Every interaction is crafted for a premium feel.',
+    icon: Sparkles,
   },
 ];
 
 export default function AboutPage() {
   const [about, setAbout] = useState<SiteContent>({
     key: 'about',
-    title: 'One Dedicated Engineer. Zero Agency Bloat.',
+    title: 'A Dedicated Tech Team. Zero Agency Bloat.',
     subtitle: 'Ernesis Digital Tech — Registered',
-    body: 'I founded Ernesisera under Ernesis Digital Tech to give businesses, startups, and founders direct access to senior-level full-stack execution. Whether you need a crisp landing page, an e-commerce store with Nigerian and global payments, or a custom web portal, you work directly with the person writing the code.',
+    body: 'We founded Ernesisera under Ernesis Digital Tech to give businesses, startups, and founders direct access to senior-level full-stack execution. Led by our founder and lead engineer, our lean team is built to deliver high-quality digital products without the overhead of a traditional agency. Whether you need a crisp landing page, an e-commerce store with Nigerian and global payments, or a custom web portal, you work directly with the people writing the code.',
     image_url:
       'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80',
   });
@@ -61,6 +82,8 @@ export default function AboutPage() {
   return (
     <div className="py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        
+        {/* Hero Section */}
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -82,7 +105,7 @@ export default function AboutPage() {
               <div>
                 <p className="text-2xl font-black text-indigo-600">100%</p>
                 <p className="mt-1 text-xs font-medium text-slate-500">
-                  Direct Dev Access
+                  Direct Team Access
                 </p>
               </div>
               <div className="border-x border-slate-100">
@@ -104,7 +127,7 @@ export default function AboutPage() {
                 href="/support"
                 className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700"
               >
-                Work With Me
+                Work With Our Team
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -121,24 +144,78 @@ export default function AboutPage() {
             animate={{ opacity: 1, scale: 1 }}
             className="lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
+            <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-900 shadow-xl">
               <img
                 src={
                   about.image_url ||
                   'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80'
                 }
-                alt="Ernesisera Developer"
-                className="h-96 w-full object-cover"
+                alt="Ernesisera Engineering Team"
+                loading="eager"
+                decoding="async"
+                className="h-96 w-full object-cover opacity-90"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-6 text-white">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  Founder & Lead Engineer
+                </p>
+                <p className="mt-1 text-lg font-bold">
+                  Building reliable software with a personal touch.
+                </p>
+              </div>
             </div>
           </motion.div>
         </div>
 
-        {/* How I Work */}
-        <div className="mt-24">
-          <h2 className="text-center text-3xl font-black text-slate-900">
-            How Every Build Moves From Idea to Live
-          </h2>
+        {/* Team Values / Structure */}
+        <div className="mt-20 border-t border-slate-200 pt-16">
+          <div className="text-center">
+            <h2 className="text-3xl font-black text-slate-900">
+              The Ernesisera Standard
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600">
+              We may be a lean team, but our standards are enterprise-grade. Here is what you get when you partner with Ernesis Digital Tech.
+            </p>
+          </div>
+          
+          <div className="mt-10 grid gap-7 md:grid-cols-3">
+            {TEAM_VALUES.map((value, idx) => {
+              const Icon = value.icon;
+              return (
+                <motion.div
+                  key={value.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.1 }}
+                  className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-5 text-lg font-extrabold text-slate-900">
+                    {value.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {value.desc}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* How We Work */}
+        <div className="mt-20">
+          <div className="text-center">
+            <h2 className="text-3xl font-black text-slate-900">
+              How Every Build Moves From Idea to Live
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600">
+              A streamlined, transparent process designed to get you to market faster.
+            </p>
+          </div>
+          
           <div className="mt-10 grid gap-7 md:grid-cols-3">
             {WORKFLOW_STEPS.map((item) => {
               const Icon = item.icon;
@@ -149,7 +226,7 @@ export default function AboutPage() {
                 >
                   <div className="flex items-center justify-between">
                     <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} text-white`}
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} text-white shadow-md`}
                     >
                       <Icon className="h-6 w-6" />
                     </div>
