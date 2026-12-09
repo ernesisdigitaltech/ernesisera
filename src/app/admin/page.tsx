@@ -47,20 +47,31 @@ function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
     normalized = `234${rawPhone.slice(1)}`;
   }
 
+  // Check if they are asking for the student discount
+  const isStudentDiscount = ticket.budget_tier?.toLowerCase().includes('student');
+
+  // Find the matching tier
   const matched = tiers.find(
     (t) => t.name.toLowerCase() === (ticket.budget_tier || '').toLowerCase()
   );
 
-  const priceHint = matched
-    ? ` (starting at ₦${matched.price_ngn.toLocaleString('en-NG')} / $${(
+  let priceHint = '';
+  if (matched) {
+    if (matched.setup_price_ngn) {
+      priceHint = ` (starting at ₦${matched.setup_price_ngn.toLocaleString('en-NG')} setup + ₦${matched.monthly_retainer_ngn?.toLocaleString('en-NG')}/mo)`;
+    } else {
+      priceHint = ` (starting at ₦${matched.price_ngn.toLocaleString('en-NG')} / $${(
         matched.price_ngn / 1500
-      ).toLocaleString('en-US', { maximumFractionDigits: 2 })})`
-    : '';
+      ).toLocaleString('en-US', { maximumFractionDigits: 2 })})`;
+    }
+  } else if (isStudentDiscount) {
+    priceHint = ` (We can apply the 15% Student/Startup discount to any package)`;
+  }
 
   const text = encodeURIComponent(
     `Hello ${ticket.full_name}, thank you for reaching out to Ernesisera (Ernesis Digital Tech) regarding your ${ticket.industry} project${
       ticket.budget_tier ? ` — ${ticket.budget_tier}${priceHint}` : ''
-    }. Our team has reviewed your brief and we would love to discuss the next steps with you.`
+    }. ${isStudentDiscount ? "Please send over your Student ID or CAC certificate so we can apply your discount. " : ""}Our team has reviewed your brief and we would love to discuss the next steps with you.`
   );
 
   return normalized
@@ -210,6 +221,8 @@ export default function AdminDashboardPage() {
         name: tier.name,
         tagline: tier.tagline,
         price_ngn: Number(tier.price_ngn),
+        setup_price_ngn: tier.setup_price_ngn ? Number(tier.setup_price_ngn) : null,
+        monthly_retainer_ngn: tier.monthly_retainer_ngn ? Number(tier.monthly_retainer_ngn) : null,
         delivery_timeline: tier.delivery_timeline,
         features: tier.features,
         is_popular: tier.is_popular,
@@ -227,6 +240,8 @@ export default function AdminDashboardPage() {
         name: newTierName.trim(),
         tagline: newTierTagline.trim(),
         price_ngn: Number(newTierPriceNgn),
+        setup_price_ngn: null,
+        monthly_retainer_ngn: null,
         delivery_timeline: newTierTimeline.trim(),
         features: newTierFeatures.split(',').map((s) => s.trim()).filter(Boolean),
         is_popular: false,
@@ -464,15 +479,18 @@ export default function AdminDashboardPage() {
               {tiers.map((tier, idx) => (
                 <div key={tier.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold uppercase text-emerald-700">≈ ${(tier.price_ngn / 1500).toLocaleString('en-US', { maximumFractionDigits: 2 })} USD</span>
+                    <span className="text-xs font-extrabold uppercase text-emerald-700">
+                      {tier.setup_price_ngn ? `Retainer Model Active` : `≈ $${(tier.price_ngn / 1500).toLocaleString('en-US', { maximumFractionDigits: 2 })} USD`}
+                    </span>
                     <button type="button" onClick={() => deletePricingTier(tier.id)} className="text-rose-500 hover:text-rose-700" title="Delete category"><Trash2 className="h-4 w-4" /></button>
                   </div>
                   <div className="mt-3 space-y-3">
                     <input type="text" value={tier.name} onChange={(e) => { const copy = [...tiers]; copy[idx] = { ...tier, name: e.target.value }; setTiers(copy); }} className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-bold" />
                     <input type="text" value={tier.tagline} onChange={(e) => { const copy = [...tiers]; copy[idx] = { ...tier, tagline: e.target.value }; setTiers(copy); }} className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs" />
+                    
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-bold text-slate-500">Price in Naira (₦)</label>
+                        <label className="text-[11px] font-bold text-slate-500">Total Price (₦)</label>
                         <input type="number" value={tier.price_ngn} onChange={(e) => { const copy = [...tiers]; copy[idx] = { ...tier, price_ngn: Number(e.target.value) }; setTiers(copy); }} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold" />
                       </div>
                       <div>
@@ -480,6 +498,22 @@ export default function AdminDashboardPage() {
                         <input type="text" value={tier.delivery_timeline} onChange={(e) => { const copy = [...tiers]; copy[idx] = { ...tier, delivery_timeline: e.target.value }; setTiers(copy); }} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
                       </div>
                     </div>
+
+                    {/* Setup & Retainer Inputs */}
+                    <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+                      <p className="text-[11px] font-extrabold text-emerald-800 uppercase mb-2">Optional: Setup + Retainer Model</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-600">Setup Fee (₦)</label>
+                          <input type="number" value={tier.setup_price_ngn || ''} onChange={(e) => { const copy = [...tiers]; copy[idx] = { ...tier, setup_price_ngn: e.target.value ? Number(e.target.value) : null }; setTiers(copy); }} placeholder="e.g. 350000" className="mt-1 w-full rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-600">Monthly Fee (₦)</label>
+                          <input type="number" value={tier.monthly_retainer_ngn || ''} onChange={(e) => { const copy = [...tiers]; copy[idx] = { ...tier, monthly_retainer_ngn: e.target.value ? Number(e.target.value) : null }; setTiers(copy); }} placeholder="e.g. 25000" className="mt-1 w-full rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold" />
+                        </div>
+                      </div>
+                    </div>
+
                     <button type="button" onClick={() => savePricingTier(tier)} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700">
                       <Save className="h-3.5 w-3.5" /> Update Tier
                     </button>
@@ -537,7 +571,7 @@ export default function AdminDashboardPage() {
                     <button type="button" onClick={() => insertMarkdown('[', '](https://)')} title="Link" className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"><LinkIcon className="h-4 w-4" /></button>
                   </div>
                 </div>
-                <textarea id="new-post-content" rows={5} required placeholder="Write your article here. Use the buttons above to add bold text, headers, or links..." value={newPostContent} onChange={(e) => setNewPostContent(e.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-mono outline-none focus:border-indigo-500" />
+                <textarea id="new-post-content" rows={5} required placeholder="Write your article here..." value={newPostContent} onChange={(e) => setNewPostContent(e.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-mono outline-none focus:border-indigo-500" />
               </div>
 
               <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700">
@@ -606,13 +640,7 @@ export default function AdminDashboardPage() {
                 <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                   <div className="flex items-start gap-3">
                     {p.cover_image && (
-                      <img
-                        src={p.cover_image}
-                        alt={p.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-16 w-24 shrink-0 rounded-lg object-cover"
-                      />
+                      <img src={p.cover_image} alt={p.title} loading="lazy" decoding="async" className="h-16 w-24 shrink-0 rounded-lg object-cover" />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

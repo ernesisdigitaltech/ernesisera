@@ -3,26 +3,30 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeftRight, HelpCircle } from 'lucide-react';
+import { ArrowLeftRight, HelpCircle, ShieldCheck, GraduationCap } from 'lucide-react';
 import { supabase, PricingTier } from '@/lib/supabase';
 import PricingCard from '@/components/PricingCard';
 import CostEstimator from '@/components/CostEstimator';
-import FaqAccordion from '@/components/FaqAccordion'; // <-- ADDED
+import FaqAccordion from '@/components/FaqAccordion';
 import { useCurrency } from '@/context/CurrencyContext';
 
 const DEFAULT_TIERS: PricingTier[] = [
   {
     id: '1',
-    category_slug: 'starter-landing',
-    name: 'Starter & Landing Page',
-    tagline: 'High-impact launch page for campaigns, offers, and personal brands.',
-    price_ngn: 225000,
-    delivery_timeline: '5 - 10 Days',
+    category_slug: 'starter-sme',
+    name: 'Business Starter',
+    tagline: 'Perfect for freelancers, local vendors, and personal brands needing a fast online presence.',
+    price_ngn: 99000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
+    delivery_timeline: '2 - 4 Days',
     features: [
-      'Responsive mobile-first UI',
-      'Smooth entrance & hover motion',
-      'WhatsApp & lead capture form',
-      'Basic SEO & speed setup',
+      'Single-page responsive website',
+      'WhatsApp chat integration',
+      'Contact form & social links',
+      'Basic SEO setup',
+      '🎁 FREE: 1-Year .com.ng Domain',
+      '🎁 FREE: 1-Year Fast Hosting',
     ],
     is_popular: false,
     sort_order: 1,
@@ -30,15 +34,20 @@ const DEFAULT_TIERS: PricingTier[] = [
   {
     id: '2',
     category_slug: 'corporate-industry',
-    name: 'Corporate & Industry Website',
+    name: 'Corporate & SME',
     tagline: 'Tailored multi-section presence for clinics, real estate, schools & firms.',
-    price_ngn: 525000,
-    delivery_timeline: '2 - 3 Weeks',
+    price_ngn: 225000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
+    delivery_timeline: '1 - 2 Weeks',
     features: [
-      'Custom industry-focused pages',
+      'Up to 5 custom pages',
       'Animated service & trust sections',
       'Blog or news publishing module',
       'On-page SEO & analytics ready',
+      '🎁 FREE: 1-Year .com Domain & Hosting',
+      '🎁 FREE: 1-Hour Admin Training Call',
+      '🎁 FREE: WhatsApp Catalog Setup',
     ],
     is_popular: true,
     sort_order: 2,
@@ -46,15 +55,20 @@ const DEFAULT_TIERS: PricingTier[] = [
   {
     id: '3',
     category_slug: 'ecommerce-store',
-    name: 'E-Commerce & Checkout Store',
+    name: 'E-Commerce Store',
     tagline: 'Sell products online with catalogs, cart flow, and local/global payments.',
-    price_ngn: 975000,
-    delivery_timeline: '3 - 5 Weeks',
+    price_ngn: 450000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
+    delivery_timeline: '2 - 4 Weeks',
     features: [
       'Product catalog & category filters',
       'Shopping cart & order inquiry flow',
       'Paystack / Flutterwave / Card ready',
       'Mobile checkout & WhatsApp alerts',
+      '🎁 FREE: 1-Year Premium Domain & Hosting',
+      '🎁 FREE: 50 Product Uploads',
+      '🎁 FREE: 3 Months Priority Support',
     ],
     is_popular: false,
     sort_order: 3,
@@ -64,13 +78,18 @@ const DEFAULT_TIERS: PricingTier[] = [
     category_slug: 'custom-webapp',
     name: 'Custom Web App & Portals',
     tagline: 'Bespoke dashboards, booking systems, client portals, and SaaS MVPs.',
-    price_ngn: 2700000,
+    price_ngn: 1500000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
     delivery_timeline: '4 - 8 Weeks',
     features: [
       'Custom database schema & auth',
       'Admin & user dashboards',
       'API integrations & workflows',
       'Priority post-launch support',
+      '🎁 FREE: 1-Year Cloud Infrastructure',
+      '🎁 FREE: Dedicated Client Tracker Portal',
+      '🎁 FREE: 6 Months Maintenance',
     ],
     is_popular: false,
     sort_order: 4,
@@ -97,6 +116,8 @@ export default function PricingPage() {
   return (
     <div className="py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -133,19 +154,67 @@ export default function PricingPage() {
           </div>
         </motion.div>
 
-        <div className="mt-14 grid gap-7 md:grid-cols-2 lg:grid-cols-4">
+        {/* 1. Global 50/50 Payment Banner */}
+        <div className="mx-auto mt-10 max-w-4xl">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 text-center sm:flex-row sm:text-left">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">
+                  Need to spread the cost? We offer a 50/50 payment plan.
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Pay 50% to begin development. The final 50% is only due once you approve the finished project.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 rounded-xl border border-indigo-100 bg-white px-4 py-2 text-xs font-bold text-indigo-600 shadow-sm">
+              0% Interest
+            </span>
+          </div>
+        </div>
+
+        {/* 2. Student & Startup Discount Banner */}
+        <div className="mx-auto mt-4 max-w-4xl">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-center sm:flex-row sm:text-left">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                <GraduationCap className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">
+                  Are you a Student or a New Startup?
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  We offer a 15% discount on all packages if you provide a valid Student ID or a CAC certificate (under 1 year old).
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/support?tier=Student%20%26%20Startup%20Discount"
+              className="inline-flex shrink-0 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-600 transition"
+            >
+              Claim Discount
+            </Link>
+          </div>
+        </div>
+
+        {/* 3. Pricing Grid (4 Tiers) */}
+        <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-4">
           {tiers.map((tier, idx) => (
             <PricingCard key={tier.id} tier={tier} index={idx} />
           ))}
         </div>
 
-        {/* Cost Estimator */}
+        {/* 4. Cost Estimator */}
         <CostEstimator tiers={tiers} />
 
-        {/* ADDED: FAQ accordion */}
+        {/* 5. FAQ accordion */}
         <FaqAccordion />
 
-        {/* Custom Quote Callout */}
+        {/* 6. Custom Quote Callout */}
         <div className="mt-16 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:flex sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
@@ -157,7 +226,7 @@ export default function PricingPage() {
               </h3>
               <p className="mt-1 text-sm text-slate-600">
                 Tell us what you want your customers to do on the site, and we'll
-  send a clear breakdown in Naira or Dollars.
+                send a clear breakdown in Naira or Dollars.
               </p>
             </div>
           </div>

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   MessageCircle,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -15,7 +16,7 @@ function SupportFormContent() {
   const searchParams = useSearchParams();
   const preselectedTier = searchParams.get('tier') || 'Corporate & Industry Website';
 
-  // ADDED: read ?scope= from URL
+  // Read ?scope= from URL
   const scopeParam = searchParams.get('scope') || '';
 
   const [fullName, setFullName] = useState('');
@@ -24,7 +25,7 @@ function SupportFormContent() {
   const [industry, setIndustry] = useState('E-Commerce & Retail');
   const [budgetTier, setBudgetTier] = useState(preselectedTier);
 
-  // CHANGED: initialize message from scopeParam (falls back to '')
+  // Initialize message from scopeParam (falls back to '')
   const [message, setMessage] = useState(
     scopeParam ? `Selected Scope:\n${scopeParam}\n\nAdditional notes:\n` : ''
   );
@@ -59,6 +60,22 @@ function SupportFormContent() {
       return;
     }
 
+    // Non-blocking alert to /api/notify — ticket is already saved in Supabase
+    fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: fullName.trim(),
+        email: email.trim(),
+        phone_whatsapp: phoneWhatsapp.trim() || null,
+        industry,
+        budget_tier: budgetTier,
+        message: message.trim(),
+      }),
+    }).catch(() => {
+      // Ignore non-critical alert network hiccups
+    });
+
     setSubmitted(true);
   }
 
@@ -69,15 +86,16 @@ function SupportFormContent() {
           {/* Left conversational info */}
           <div className="lg:col-span-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
+              <Sparkles className="h-3.5 w-3.5" />
               Easy Support & Project Desk
             </span>
             <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-              Tell Me What You Need Built
+              Tell Us What You Need Built
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
               Fill out this quick form—takes under 60 seconds. Your message goes
-  straight to our Service Provider inbox so our team can review and reply
-  promptly.
+              straight to our Ernesisera admin inbox so our team can review and reply
+              promptly.
             </p>
 
             <div className="mt-8 space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -117,7 +135,7 @@ function SupportFormContent() {
                     Message Received!
                   </h2>
                   <p className="mt-2 text-sm text-slate-600">
-                    Thanks, <span className="font-semibold">{fullName}</span>. I’ve
+                    Thanks, <span className="font-semibold">{fullName}</span>. We’ve
                     received your inquiry and will get back to you shortly.
                   </p>
                   <button
@@ -205,10 +223,12 @@ function SupportFormContent() {
                       onChange={(e) => setBudgetTier(e.target.value)}
                       className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500"
                     >
-                      <option>Starter & Landing Page</option>
-                      <option>Corporate & Industry Website</option>
-                      <option>E-Commerce & Checkout Store</option>
+                      <option>Business Starter</option>
+                      <option>Corporate & SME</option>
+                      <option>E-Commerce Store</option>
                       <option>Custom Web App & Portals</option>
+                      {/* ADDED: Discount Option */}
+                      <option>Student & Startup Discount</option>
                       <option>Support / Existing Site Upgrade</option>
                     </select>
                   </div>

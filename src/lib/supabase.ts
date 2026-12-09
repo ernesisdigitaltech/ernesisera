@@ -22,6 +22,9 @@ export interface PricingTier {
   name: string;
   tagline: string;
   price_ngn: number;
+  // ADDED: Setup and Retainer Pricing fields
+  setup_price_ngn: number | null;
+  monthly_retainer_ngn: number | null;
   delivery_timeline: string;
   features: string[];
   is_popular: boolean;
@@ -53,7 +56,6 @@ export interface SupportTicket {
   created_at: string;
 }
 
-// ADDED: Portfolio project type
 export interface PortfolioProject {
   id: string;
   title: string;
@@ -66,7 +68,6 @@ export interface PortfolioProject {
   created_at: string;
 }
 
-// ADDED: Client project tracking types
 export interface ProjectMilestone {
   label: string;
   done: boolean;

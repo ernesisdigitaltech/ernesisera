@@ -16,21 +16,26 @@ import { supabase, PricingTier, BlogPost, SiteContent } from '@/lib/supabase';
 import AnimatedIndustryGrid from '@/components/AnimatedIndustryIcon';
 import PricingCard from '@/components/PricingCard';
 import PortfolioShowcase from '@/components/PortfolioShowcase';
+import TrustTrackerSection from '@/components/TrustTrackerSection'; // <-- ADDED
 import { useCurrency } from '@/context/CurrencyContext';
 
 const FALLBACK_TIERS: PricingTier[] = [
   {
     id: '1',
-    category_slug: 'starter-landing',
-    name: 'Starter & Landing Page',
-    tagline: 'High-impact launch page for campaigns, offers, and personal brands.',
-    price_ngn: 225000,
-    delivery_timeline: '5 - 10 Days',
+    category_slug: 'starter-sme',
+    name: 'Business Starter',
+    tagline: 'Perfect for freelancers, local vendors, and personal brands needing a fast online presence.',
+    price_ngn: 99000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
+    delivery_timeline: '2 - 4 Days',
     features: [
-      'Responsive mobile-first UI',
-      'Smooth entrance & hover motion',
-      'WhatsApp & lead capture form',
-      'Basic SEO & speed setup',
+      'Single-page responsive website',
+      'WhatsApp chat integration',
+      'Contact form & social links',
+      'Basic SEO setup',
+      '🎁 FREE: 1-Year .com.ng Domain',
+      '🎁 FREE: 1-Year Fast Hosting',
     ],
     is_popular: false,
     sort_order: 1,
@@ -38,15 +43,20 @@ const FALLBACK_TIERS: PricingTier[] = [
   {
     id: '2',
     category_slug: 'corporate-industry',
-    name: 'Corporate & Industry Website',
+    name: 'Corporate & SME',
     tagline: 'Tailored multi-section presence for clinics, real estate, schools & firms.',
-    price_ngn: 525000,
-    delivery_timeline: '2 - 3 Weeks',
+    price_ngn: 225000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
+    delivery_timeline: '1 - 2 Weeks',
     features: [
-      'Custom industry-focused pages',
+      'Up to 5 custom pages',
       'Animated service & trust sections',
       'Blog or news publishing module',
       'On-page SEO & analytics ready',
+      '🎁 FREE: 1-Year .com Domain & Hosting',
+      '🎁 FREE: 1-Hour Admin Training Call',
+      '🎁 FREE: WhatsApp Catalog Setup',
     ],
     is_popular: true,
     sort_order: 2,
@@ -54,15 +64,20 @@ const FALLBACK_TIERS: PricingTier[] = [
   {
     id: '3',
     category_slug: 'ecommerce-store',
-    name: 'E-Commerce & Checkout Store',
+    name: 'E-Commerce Store',
     tagline: 'Sell products online with catalogs, cart flow, and local/global payments.',
-    price_ngn: 975000,
-    delivery_timeline: '3 - 5 Weeks',
+    price_ngn: 450000,
+    setup_price_ngn: null,
+    monthly_retainer_ngn: null,
+    delivery_timeline: '2 - 4 Weeks',
     features: [
       'Product catalog & category filters',
       'Shopping cart & order inquiry flow',
       'Paystack / Flutterwave / Card ready',
       'Mobile checkout & WhatsApp alerts',
+      '🎁 FREE: 1-Year Premium Domain & Hosting',
+      '🎁 FREE: 50 Product Uploads',
+      '🎁 FREE: 3 Months Priority Support',
     ],
     is_popular: false,
     sort_order: 3,
@@ -224,6 +239,9 @@ export default function HomePage() {
       </section>
 
       <PortfolioShowcase />
+
+      {/* ADDED: The Client Tracker Sales Pitch */}
+      <TrustTrackerSection />
 
       <section className="border-t border-slate-200/80 bg-slate-50 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
