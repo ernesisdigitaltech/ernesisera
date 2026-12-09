@@ -52,6 +52,7 @@ export interface SupportTicket {
   industry: string;
   budget_tier: string | null;
   message: string;
+  referral_code: string | null; // <-- ADDED
   status: 'unread' | 'in_review' | 'resolved';
   created_at: string;
 }

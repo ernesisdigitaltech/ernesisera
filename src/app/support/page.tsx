@@ -9,6 +9,7 @@ import {
   MessageCircle,
   ShieldCheck,
   Sparkles,
+  Ticket, // <-- ADDED
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -24,6 +25,9 @@ function SupportFormContent() {
   const [phoneWhatsapp, setPhoneWhatsapp] = useState('');
   const [industry, setIndustry] = useState('E-Commerce & Retail');
   const [budgetTier, setBudgetTier] = useState(preselectedTier);
+
+  // ADDED: Referral Code state
+  const [referralCode, setReferralCode] = useState('');
 
   // Initialize message from scopeParam (falls back to '')
   const [message, setMessage] = useState(
@@ -47,6 +51,7 @@ function SupportFormContent() {
         industry,
         budget_tier: budgetTier,
         message: message.trim(),
+        referral_code: referralCode.trim() || null, // <-- ADDED
         status: 'unread',
       },
     ]);
@@ -227,10 +232,29 @@ function SupportFormContent() {
                       <option>Corporate & SME</option>
                       <option>E-Commerce Store</option>
                       <option>Custom Web App & Portals</option>
-                      {/* ADDED: Discount Option */}
                       <option>Student & Startup Discount</option>
                       <option>Support / Existing Site Upgrade</option>
                     </select>
+                  </div>
+
+                  {/* ADDED: Referral Code Input */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Referral Code (Optional)
+                    </label>
+                    <div className="relative mt-1.5">
+                      <Ticket className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={referralCode}
+                        onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                        placeholder="e.g. FRIEND-SAM-10"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm font-bold uppercase tracking-wider text-slate-800 outline-none focus:border-indigo-500 focus:bg-white"
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Have a code from a friend? Enter it here to unlock your discount.
+                    </p>
                   </div>
 
                   <div>

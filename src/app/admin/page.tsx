@@ -23,6 +23,7 @@ import {
   Italic,
   Heading,
   Link as LinkIcon,
+  Ticket, // <-- ADDED
 } from 'lucide-react';
 import {
   supabase,
@@ -47,10 +48,9 @@ function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
     normalized = `234${rawPhone.slice(1)}`;
   }
 
-  // Check if they are asking for the student discount
   const isStudentDiscount = ticket.budget_tier?.toLowerCase().includes('student');
+  const hasReferral = !!ticket.referral_code;
 
-  // Find the matching tier
   const matched = tiers.find(
     (t) => t.name.toLowerCase() === (ticket.budget_tier || '').toLowerCase()
   );
@@ -68,10 +68,17 @@ function buildWhatsAppReplyUrl(ticket: SupportTicket, tiers: PricingTier[]) {
     priceHint = ` (We can apply the 15% Student/Startup discount to any package)`;
   }
 
+  let referralNote = '';
+  if (hasReferral) {
+    referralNote = ` We see you have a referral code (${ticket.referral_code})! We'll make sure to apply your friend's discount. `;
+  } else if (isStudentDiscount) {
+    referralNote = " Please send over your Student ID or CAC certificate so we can apply your discount. ";
+  }
+
   const text = encodeURIComponent(
     `Hello ${ticket.full_name}, thank you for reaching out to Ernesisera (Ernesis Digital Tech) regarding your ${ticket.industry} project${
       ticket.budget_tier ? ` — ${ticket.budget_tier}${priceHint}` : ''
-    }. ${isStudentDiscount ? "Please send over your Student ID or CAC certificate so we can apply your discount. " : ""}Our team has reviewed your brief and we would love to discuss the next steps with you.`
+    }.${referralNote}Our team has reviewed your brief and we would love to discuss the next steps with you.`
   );
 
   return normalized
@@ -354,7 +361,7 @@ export default function AdminDashboardPage() {
     const matchesStatus = ticketStatusFilter === 'all' ? true : t.status === ticketStatusFilter;
     const q = ticketSearch.trim().toLowerCase();
     if (!q) return matchesStatus;
-    const haystack = [t.full_name, t.email, t.phone_whatsapp || '', t.industry || '', t.budget_tier || '', t.message || ''].join(' ').toLowerCase();
+    const haystack = [t.full_name, t.email, t.phone_whatsapp || '', t.industry || '', t.budget_tier || '', t.message || '', t.referral_code || ''].join(' ').toLowerCase();
     return matchesStatus && haystack.includes(q);
   });
 
@@ -416,7 +423,7 @@ export default function AdminDashboardPage() {
             <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input type="text" value={ticketSearch} onChange={(e) => setTicketSearch(e.target.value)} placeholder="Search by client name, email, industry, or message..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 focus:bg-white" />
+                <input type="text" value={ticketSearch} onChange={(e) => setTicketSearch(e.target.value)} placeholder="Search by name, email, industry, referral..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-xs font-medium text-slate-800 outline-none focus:border-indigo-500 focus:bg-white" />
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {(['all', 'unread', 'in_review', 'resolved'] as const).map((st) => (
@@ -449,6 +456,12 @@ export default function AdminDashboardPage() {
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${t.status === 'unread' ? 'bg-rose-100 text-rose-700' : t.status === 'in_review' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>
                           {t.status.replace('_', ' ')}
                         </span>
+                        {/* ADDED: Referral Badge */}
+                        {t.referral_code && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-700">
+                            <Ticket className="h-3 w-3" /> {t.referral_code}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 text-xs text-slate-600">
                         {t.email} · WhatsApp: {t.phone_whatsapp || 'N/A'} · <strong>{t.industry}</strong> ({t.budget_tier})
