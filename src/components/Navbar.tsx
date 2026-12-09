@@ -10,7 +10,8 @@ import { useCurrency } from '@/context/CurrencyContext';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/about', label: 'About Dev' },
+  { href: '/final-year', label: 'Final Year' }, // <-- ADDED THIS LINE
+  { href: '/about', label: 'About' },
   { href: '/blog', label: 'Blog' },
   { href: '/support', label: 'Support' },
 ];
