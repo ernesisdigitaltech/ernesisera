@@ -97,7 +97,7 @@ const DEFAULT_TIERS: PricingTier[] = [
 ];
 
 export default function PricingPage() {
-  const { currency, toggleCurrency, rate } = useCurrency();
+  const { currency, toggleCurrency } = useCurrency();
   const [tiers, setTiers] = useState<PricingTier[]>(DEFAULT_TIERS);
 
   useEffect(() => {
@@ -127,7 +127,6 @@ export default function PricingPage() {
           <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
             Website Pricing by Category
           </h1>
-          {/* CHANGED: Removed the exchange rate text */}
           <p className="mt-4 text-base text-slate-600 sm:text-lg">
             Clear starting rates tailored to your industry and scope. Switch
             between Naira and US Dollars to view packages in your preferred currency.
@@ -146,9 +145,7 @@ export default function PricingPage() {
               <span className={currency === 'USD' ? 'text-indigo-600' : 'text-slate-400'}>
                 $ USD
               </span>
-              <span className="ml-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
-                1 USD = ₦{rate.toLocaleString()}
-              </span>
+              {/* REMOVED: The conversion rate text (1 USD = ...) */}
             </button>
           </div>
         </motion.div>
