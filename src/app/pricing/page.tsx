@@ -116,8 +116,6 @@ export default function PricingPage() {
   return (
     <div className="py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -129,9 +127,10 @@ export default function PricingPage() {
           <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
             Website Pricing by Category
           </h1>
+          {/* CHANGED: Removed the exchange rate text */}
           <p className="mt-4 text-base text-slate-600 sm:text-lg">
             Clear starting rates tailored to your industry and scope. Switch
-            between Naira and US Dollars anytime at ₦{rate.toLocaleString()} = $1.
+            between Naira and US Dollars to view packages in your preferred currency.
           </p>
 
           <div className="mt-6 flex justify-center">
@@ -154,7 +153,7 @@ export default function PricingPage() {
           </div>
         </motion.div>
 
-        {/* 1. Global 50/50 Payment Banner */}
+        {/* Global 50/50 Payment Banner */}
         <div className="mx-auto mt-10 max-w-4xl">
           <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 text-center sm:flex-row sm:text-left">
             <div className="flex items-center gap-3">
@@ -176,7 +175,7 @@ export default function PricingPage() {
           </div>
         </div>
 
-        {/* 2. Student & Startup Discount Banner */}
+        {/* Student & Startup Discount Banner */}
         <div className="mx-auto mt-4 max-w-4xl">
           <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-center sm:flex-row sm:text-left">
             <div className="flex items-center gap-3">
@@ -201,20 +200,19 @@ export default function PricingPage() {
           </div>
         </div>
 
-        {/* 3. Pricing Grid (4 Tiers) */}
         <div className="mt-10 grid gap-7 md:grid-cols-2 lg:grid-cols-4">
           {tiers.map((tier, idx) => (
             <PricingCard key={tier.id} tier={tier} index={idx} />
           ))}
         </div>
 
-        {/* 4. Cost Estimator */}
+        {/* Cost Estimator */}
         <CostEstimator tiers={tiers} />
 
-        {/* 5. FAQ accordion */}
+        {/* FAQ accordion */}
         <FaqAccordion />
 
-        {/* 6. Custom Quote Callout */}
+        {/* Custom Quote Callout */}
         <div className="mt-16 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:flex sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
