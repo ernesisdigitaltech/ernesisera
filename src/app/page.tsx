@@ -138,7 +138,7 @@ export default function HomePage() {
               </div>
               <p className="mt-1.5 text-sm text-slate-700">
                 Need a store, clinic booking site, fintech dashboard, or custom
-                web app? Pick a category or message directly on WhatsApp.
+                web app? Pick a category or message our team directly on WhatsApp.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Link
@@ -185,7 +185,7 @@ export default function HomePage() {
                   hero.image_url ||
                   'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=80'
                 }
-                alt="Ernesisera web engineering workspace"
+                alt="Ernesisera engineering workspace"
                 loading="eager"
                 decoding="async"
                 className="h-80 w-full object-cover opacity-90 sm:h-96"
@@ -214,7 +214,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-3 text-base text-slate-600">
               Every business has unique customer journeys. Hover any industry card
-              to explore how I adapt layouts, flows, and features to your niche.
+              to explore how our team adapts layouts, flows, and features to your niche.
             </p>
           </div>
           <div className="mt-10">
@@ -237,7 +237,7 @@ export default function HomePage() {
                 Need Help With Your Final Year Project?
               </h2>
               <p className="mt-3 text-base text-slate-600">
-                Get professional project writing, technical documentation, and implementation for your final year work at a student-friendly cost. Request free project topics today.
+                Get professional project writing, technical documentation, and implementation for your final year work at a student-friendly cost from our team. Request free project topics today.
               </p>
             </div>
             <div className="mt-8 shrink-0 lg:mt-0 lg:ml-8">
