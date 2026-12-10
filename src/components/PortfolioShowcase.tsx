@@ -5,13 +5,12 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, XCircle, RotateCcw, ShieldCheck, Code2, ExternalLink } from 'lucide-react';
 
-// Hardcoded data: 3 Real Clients + Demo Templates
 const PROJECTS = [
   {
     id: 'aff',
     industry: 'Sports & Community',
     title: 'Abeugo Football Federation',
-    frontImage: '/images/aff-preview.png', // Make sure this matches your saved file
+    frontImage: '/images/aff-preview.png',
     status: 'live',
     liveUrl: 'https://aff-league.vercel.app',
     before: 'No central hub for league fixtures, standings, or player stats.',
@@ -135,9 +134,10 @@ export default function PortfolioShowcase() {
           {filtered.map((project) => {
             const isFlipped = flippedCard === project.id;
             return (
+              // CHANGED: Increased height on mobile (h-[420px]) to fit text, smaller on desktop
               <div
                 key={project.id}
-                className="group relative h-[340px] w-full cursor-pointer select-none"
+                className="group relative h-[420px] w-full cursor-pointer select-none sm:h-[360px]"
                 style={{ perspective: '1500px' }}
                 onClick={() => setFlippedCard(isFlipped ? null : project.id)}
               >
@@ -158,31 +158,33 @@ export default function PortfolioShowcase() {
                       alt={project.title}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover object-top opacity-90 transition duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-6">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="flex gap-2">
-                            <span className="rounded-full bg-indigo-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-5 sm:p-6">
+                      <div className="flex items-end justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          {/* CHANGED: Smaller, wrapping badges for mobile */}
+                          <div className="mb-3 flex flex-wrap gap-1.5">
+                            <span className="rounded-full bg-indigo-500/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm sm:text-xs">
                               {project.industry}
                             </span>
                             {project.status === 'live' ? (
-                              <span className="rounded-full bg-emerald-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                              <span className="rounded-full bg-emerald-500/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm sm:text-xs">
                                 Live Client
                               </span>
                             ) : (
-                              <span className="rounded-full bg-blue-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                              <span className="rounded-full bg-blue-500/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm sm:text-xs">
                                 Concept Build
                               </span>
                             )}
                           </div>
-                          <h3 className="mt-2 text-xl font-extrabold text-white">
+                          {/* CHANGED: Responsive title size */}
+                          <h3 className="text-lg font-extrabold leading-tight text-white sm:text-xl">
                             {project.title}
                           </h3>
                         </div>
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-slate-900">
-                          <RotateCcw className="h-5 w-5" />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-slate-900 sm:h-10 sm:w-10">
+                          <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
                         </span>
                       </div>
                     </div>
@@ -190,39 +192,39 @@ export default function PortfolioShowcase() {
 
                   {/* BACK OF CARD (Details) */}
                   <div
-                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-indigo-200 bg-white p-7 shadow-xl"
+                    className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-indigo-200 bg-white p-5 shadow-xl sm:p-7"
                     style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
                   >
                     <div>
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-lg font-black text-slate-900 line-clamp-1">{project.title}</h3>
+                          <h3 className="text-base font-black text-slate-900 line-clamp-1 sm:text-lg">{project.title}</h3>
                           {project.status === 'live' ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-800">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-emerald-800 sm:px-2 sm:text-[10px]">
                               <ShieldCheck className="h-3 w-3" /> Verified
                             </span>
                           ) : (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-blue-800">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-blue-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-blue-800 sm:px-2 sm:text-[10px]">
                               <Code2 className="h-3 w-3" /> Demo
                             </span>
                           )}
                         </div>
                       </div>
                       
-                      <div className="mt-4">
-                        <p className="flex items-center gap-1.5 text-xs font-bold text-rose-600 mb-1.5">
-                          <XCircle className="h-4 w-4" /> The Problem:
+                      <div className="mt-3">
+                        <p className="flex items-center gap-1.5 text-[11px] font-bold text-rose-600 mb-1 sm:text-xs">
+                          <XCircle className="h-3.5 w-3.5" /> The Problem:
                         </p>
-                        <p className="text-[13px] text-slate-600 italic leading-snug">"{project.before}"</p>
+                        <p className="text-[12px] text-slate-600 italic leading-snug sm:text-[13px]">"{project.before}"</p>
                       </div>
 
-                      <div className="mt-4">
-                        <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 mb-2">
-                          <CheckCircle2 className="h-4 w-4" /> The Solution:
+                      <div className="mt-3">
+                        <p className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 mb-2 sm:text-xs">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> The Solution:
                         </p>
-                        <ul className="grid grid-cols-2 gap-2">
+                        <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2">
                           {project.after.map((feature, i) => (
-                            <li key={i} className="flex items-start gap-1.5 text-[12px] font-semibold text-slate-700">
+                            <li key={i} className="flex items-start gap-1.5 text-[11px] font-semibold text-slate-700 sm:text-[12px]">
                               <span className="text-emerald-500 mt-0.5">✓</span> {feature}
                             </li>
                           ))}
@@ -230,23 +232,23 @@ export default function PortfolioShowcase() {
                       </div>
                     </div>
 
-                    {/* CHANGED: Button to visit the live site */}
-                    <div className="mt-4">
+                    {/* Button to visit the live site */}
+                    <div className="mt-3 sm:mt-4">
                       {project.liveUrl ? (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()} // Prevent flip when clicking link
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-600"
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-600 sm:py-3 sm:text-sm"
                         >
-                          Visit Live Site <ExternalLink className="h-4 w-4" />
+                          Visit Live Site <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </a>
                       ) : (
                         <Link
                           href={`/support?tier=${encodeURIComponent(project.industry)}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-4 py-2.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 sm:py-3 sm:text-sm"
                         >
                           Request This Template
                         </Link>
