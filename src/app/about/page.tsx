@@ -172,7 +172,7 @@ export default function AboutPage() {
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent p-6 text-white">
                   <Quote className="h-8 w-8 text-indigo-400 mb-2" />
                   <p className="text-sm font-medium italic">
-                    "If I wouldn't use it for my own business, I won't build it for yours."
+                    "If we wouldn't use it for our own business, we won't build it for yours."
                   </p>
                 </div>
               </div>
@@ -197,27 +197,27 @@ export default function AboutPage() {
 
               <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600">
                 <p>
-                  I started Ernesisera because I saw too many businesses getting burned by 
+                  We started Ernesisera because we saw too many businesses getting burned by 
                   slow agencies, disappearing freelancers, and bloated processes. 
-                  I wanted to build a studio that values transparency, speed, and 
+                  We wanted to build a studio that values transparency, speed, and 
                   direct communication above everything else.
                 </p>
                 <p>
-                  As a solo developer, I handle the entire lifecycle—from design and 
+                  As a lean team, we handle the entire lifecycle—from design and 
                   architecture to deploying your live platform and packaging your 
-                  digital assets. I don't hand your project off to junior developers. 
-                  You work directly with me.
+                  digital assets. We don't hand your project off to junior developers. 
+                  You work directly with our core engineering team.
                 </p>
                 <p>
-                  Whether I'm building a live project tracker, a premium online store, 
-                  or a custom portal, my goal is always the same: 
+                  Whether we're building a live project tracker, a premium online store, 
+                  or a custom portal, our goal is always the same: 
                   engineering software that feels premium, loads instantly, and makes you money.
                 </p>
               </div>
 
               <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {[
-                  'Direct access to the engineer',
+                  'Direct access to the engineering team',
                   'Live project tracking portal',
                   'Transparent payment structure',
                   'Post-launch technical support',
