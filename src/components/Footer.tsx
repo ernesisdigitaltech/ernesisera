@@ -3,13 +3,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { PhoneCall, ShieldCheck } from 'lucide-react';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export default function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
-          {/* Brand */}
+          {/* Brand & CAC */}
           <div className="md:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
@@ -23,15 +24,20 @@ export default function Footer() {
                 <span className="text-lg font-extrabold text-white">
                   Ernesis<span className="text-indigo-400">era</span>
                 </span>
+                <span className="block text-xs text-slate-400">
+                  Ernesis Digital Tech · RC: 8973157
+                </span>
               </div>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
               Conversational, high-motion, and mobile-first websites and web
               applications engineered for businesses across every industry.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-              <ShieldCheck className="h-4 w-4" />
-              Ernesis Digital Tech · Verified Business
+            <div className="mt-4 flex flex-wrap gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
+                <ShieldCheck className="h-4 w-4" />
+                CAC Verified Business
+              </div>
             </div>
           </div>
 
@@ -91,6 +97,16 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
           <p>© {new Date().getFullYear()} Ernesisera · Ernesis Digital Tech. All rights reserved.</p>
+          
+          {/* ADDED: Legal Links */}
+          <div className="flex gap-4">
+            <Link href="/privacy" className="hover:text-white transition">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-white transition">
+              Terms of Service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

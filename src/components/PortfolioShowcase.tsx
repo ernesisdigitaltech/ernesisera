@@ -3,21 +3,53 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, XCircle, RotateCcw, ShieldCheck, Code2, ExternalLink } from 'lucide-react';
 
-// Hardcoded industry data with Before/After details
-const INDUSTRY_TEMPLATES = [
+// Hardcoded data: 3 Real Clients + Demo Templates
+const PROJECTS = [
   {
-    id: 'fintech',
-    industry: 'Fintech & Payments',
-    title: 'Merchant Checkout & Ledger UI',
-    frontImage: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80',
-    before: 'Clunky forms, hidden fees, slow load times, and no transaction feedback.',
+    id: 'aff',
+    industry: 'Sports & Community',
+    title: 'Abeugo Football Federation',
+    frontImage: '/images/aff-preview.png', // Make sure this matches your saved file
+    status: 'live',
+    liveUrl: 'https://aff-league.vercel.app',
+    before: 'No central hub for league fixtures, standings, or player stats.',
     after: [
-      'Instant transaction status',
-      'Smooth card transitions',
-      'Sub-second UI feedback',
-      'Secure mobile checkout flow',
+      'Live league table & fixtures',
+      'Player statistics database',
+      'Official news & announcements',
+      'Fully responsive mobile design',
+    ],
+  },
+  {
+    id: 'daytips',
+    industry: 'Sports Betting & SaaS',
+    title: 'Day Tips Predictions',
+    frontImage: '/images/daytips-preview.png',
+    status: 'live',
+    liveUrl: 'https://getdaytips.com',
+    before: 'Tips were scattered across Telegram groups and hard to verify.',
+    after: [
+      'Daily booking codes dashboard',
+      'Coin-based unlock system',
+      'Secure admin chat portal',
+      'Automated win/loss tracking',
+    ],
+  },
+  {
+    id: 'wellsvest',
+    industry: 'Fintech & Investment',
+    title: 'Wellsvest Holdings',
+    frontImage: '/images/wellsvest-preview.png',
+    status: 'live',
+    liveUrl: 'https://wellsvestholdings.com',
+    before: 'Complex investment portfolios were hard to track and manage.',
+    after: [
+      'Secure user authentication',
+      'Real-time portfolio tracking',
+      'Deposit & withdrawal logic',
+      'Interactive financial charts',
     ],
   },
   {
@@ -25,6 +57,8 @@ const INDUSTRY_TEMPLATES = [
     industry: 'E-Commerce & Retail',
     title: 'Multi-Category Storefront',
     frontImage: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80',
+    status: 'concept',
+    liveUrl: null,
     before: 'Confusing navigation, hard-to-find products, and a 5-step checkout process.',
     after: [
       'Smart category filtering',
@@ -33,43 +67,17 @@ const INDUSTRY_TEMPLATES = [
       '1-click cart drawer',
     ],
   },
-  {
-    id: 'healthcare',
-    industry: 'Healthcare & Clinics',
-    title: 'Patient Appointment Hub',
-    frontImage: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80',
-    before: 'Outdated directory, phone-only bookings, and poor mobile experience.',
-    after: [
-      'Frictionless appointment requests',
-      'Clear doctor profiles',
-      'Mobile-friendly patient intake',
-      'Integrated maps & directions',
-    ],
-  },
-  {
-    id: 'realestate',
-    industry: 'Real Estate',
-    title: 'Property Showcase & Booking',
-    frontImage: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80',
-    before: 'Low-quality images, no virtual tours, and buyers have to call for details.',
-    after: [
-      'High-resolution property cards',
-      'Inspection booking requests',
-      'Structured listing highlights',
-      'Investor-focused data',
-    ],
-  },
 ];
 
 export default function PortfolioShowcase() {
   const [selectedIndustry, setSelectedIndustry] = useState<string>('All');
   const [flippedCard, setFlippedCard] = useState<string | null>(null);
 
-  const industries = ['All', ...INDUSTRY_TEMPLATES.map((t) => t.industry)];
+  const industries = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.industry)))];
 
   const filtered = selectedIndustry === 'All' 
-    ? INDUSTRY_TEMPLATES 
-    : INDUSTRY_TEMPLATES.filter((p) => p.industry === selectedIndustry);
+    ? PROJECTS 
+    : PROJECTS.filter((p) => p.industry === selectedIndustry);
 
   return (
     <section className="py-20">
@@ -79,13 +87,13 @@ export default function PortfolioShowcase() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600">
-              Selected Builds & Concepts
+              Verified Portfolio
             </span>
             <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-              Crafted Across Real Business Workflows
+              Real Businesses. Real Results.
             </h2>
             <p className="mt-3 text-base text-slate-600">
-              Filter by sector to see how our designs solve specific industry problems. <strong className="text-slate-800">Click any card</strong> to flip it and see the "Before & After".
+              We don't just build concepts. Click any card to flip it, see the engineering challenge, and visit the live site.
             </p>
           </div>
 
@@ -108,7 +116,7 @@ export default function PortfolioShowcase() {
                 type="button"
                 onClick={() => {
                   setSelectedIndustry(ind);
-                  setFlippedCard(null); // Reset flips when changing filters
+                  setFlippedCard(null);
                 }}
                 className={`rounded-full px-4 py-2 text-xs font-bold transition ${
                   active
@@ -155,9 +163,20 @@ export default function PortfolioShowcase() {
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-6">
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="rounded-full bg-indigo-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
-                            {project.industry}
-                          </span>
+                          <div className="flex gap-2">
+                            <span className="rounded-full bg-indigo-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                              {project.industry}
+                            </span>
+                            {project.status === 'live' ? (
+                              <span className="rounded-full bg-emerald-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                                Live Client
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-blue-500/90 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                                Concept Build
+                              </span>
+                            )}
+                          </div>
                           <h3 className="mt-2 text-xl font-extrabold text-white">
                             {project.title}
                           </h3>
@@ -176,20 +195,30 @@ export default function PortfolioShowcase() {
                   >
                     <div>
                       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <h3 className="text-lg font-black text-slate-900">{project.industry} Template</h3>
-                        <span className="text-[10px] font-extrabold uppercase text-indigo-600 bg-indigo-50 px-2 py-1 rounded-md">Case Study</span>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-lg font-black text-slate-900 line-clamp-1">{project.title}</h3>
+                          {project.status === 'live' ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-emerald-800">
+                              <ShieldCheck className="h-3 w-3" /> Verified
+                            </span>
+                          ) : (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-blue-800">
+                              <Code2 className="h-3 w-3" /> Demo
+                            </span>
+                          )}
+                        </div>
                       </div>
                       
                       <div className="mt-4">
                         <p className="flex items-center gap-1.5 text-xs font-bold text-rose-600 mb-1.5">
-                          <XCircle className="h-4 w-4" /> The Problem (Before):
+                          <XCircle className="h-4 w-4" /> The Problem:
                         </p>
                         <p className="text-[13px] text-slate-600 italic leading-snug">"{project.before}"</p>
                       </div>
 
                       <div className="mt-4">
                         <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 mb-2">
-                          <CheckCircle2 className="h-4 w-4" /> Our Solution (After):
+                          <CheckCircle2 className="h-4 w-4" /> The Solution:
                         </p>
                         <ul className="grid grid-cols-2 gap-2">
                           {project.after.map((feature, i) => (
@@ -201,15 +230,27 @@ export default function PortfolioShowcase() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 p-3">
-                      <p className="text-[10px] font-bold text-slate-500">Want this for your business?</p>
-                      <Link
-                        href={`/support?tier=${encodeURIComponent(project.industry)}`}
-                        onClick={(e) => e.stopPropagation()} // Prevent flip when clicking link
-                        className="text-xs font-bold text-indigo-600 hover:underline"
-                      >
-                        Get a Quote →
-                      </Link>
+                    {/* CHANGED: Button to visit the live site */}
+                    <div className="mt-4">
+                      {project.liveUrl ? (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()} // Prevent flip when clicking link
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-600"
+                        >
+                          Visit Live Site <ExternalLink className="h-4 w-4" />
+                        </a>
+                      ) : (
+                        <Link
+                          href={`/support?tier=${encodeURIComponent(project.industry)}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100"
+                        >
+                          Request This Template
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </motion.div>
