@@ -102,8 +102,9 @@ export default function BlogHeroUploader({
       const safeName = fileToUpload.name.replace(/[^a-zA-Z0-9.-]/g, '_');
       const filePath = `blog-heroes/${Date.now()}-${safeName}`;
 
+      // CHANGED: Uploading to 'blog-media' bucket
       const { error } = await supabase.storage
-        .from('site-media')
+        .from('blog-media')
         .upload(filePath, fileToUpload, {
           cacheControl: '3600',
           upsert: false,
@@ -116,8 +117,9 @@ export default function BlogHeroUploader({
         return;
       }
 
+      // CHANGED: Getting URL from 'blog-media' bucket
       const { data } = supabase.storage
-        .from('site-media')
+        .from('blog-media')
         .getPublicUrl(filePath);
 
       onChange(data.publicUrl);

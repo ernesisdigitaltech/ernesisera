@@ -118,6 +118,7 @@ export default function AdminDashboardPage() {
   const [newPostExcerpt, setNewPostExcerpt] = useState('');
   const [newPostContent, setNewPostContent] = useState('');
   const [newPostImage, setNewPostImage] = useState('');
+  const [isPublishing, setIsPublishing] = useState(false); // <-- ADDED loading state
 
   const [newTierName, setNewTierName] = useState('');
   const [newTierTagline, setNewTierTagline] = useState('');
@@ -215,7 +216,6 @@ export default function AdminDashboardPage() {
     router.push('/login');
   }
 
-  // CHANGED: Added bucket parameter to handle blog-media vs site-media
   async function uploadImageFile(file: File, bucket: 'site-media' | 'blog-media' = 'site-media'): Promise<string | null> {
     const cleanName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
     const { error } = await supabase.storage.from(bucket).upload(cleanName, file, { upsert: true });
@@ -283,30 +283,56 @@ export default function AdminDashboardPage() {
     }, 0);
   }
 
+  // CHANGED: Robust error handling and validation for Publish
   async function createBlogPost(e: React.FormEvent) {
     e.preventDefault();
-    if (!newPostImage.trim()) return notify('Please upload a hero image for the blog post first.');
-    const slug = newPostTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    const { error } = await supabase.from('blog_posts').insert([{
+    
+    // 1. Validate all required fields before touching the DB
+    if (!newPostImage.trim()) return notify('Please upload a hero image first.');
+    if (!newPostTitle.trim()) return notify('Please enter a post title.');
+    if (!newPostExcerpt.trim()) return notify('Please enter a short excerpt.');
+    if (!newPostContent.trim()) return notify('Please enter the full content.');
+
+    setIsPublishing(true);
+    try {
+      const slug = newPostTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      
+      // 2. Insert and explicitly select the row to confirm it worked
+      const { data, error } = await supabase.from('blog_posts').insert([{
         slug: `${slug}-${Date.now().toString().slice(-4)}`,
         title: newPostTitle.trim(),
         category: newPostCategory,
         excerpt: newPostExcerpt.trim(),
         content: newPostContent.trim(),
-        cover_image: newPostImage.trim() || null,
+        cover_image: newPostImage.trim(),
         read_time: `${Math.max(2, Math.ceil(newPostContent.split(' ').length / 180))} min read`,
         published: true,
-      }]);
-    if (error) return notify(error.message);
-    setNewPostTitle('');
-    setNewPostExcerpt('');
-    setNewPostContent('');
-    setNewPostImage('');
-    notify('Published new blog post');
-    loadAllAdminData();
+      }]).select();
+
+      // 3. Handle explicit DB errors
+      if (error) {
+        console.error('Supabase Insert Error:', error);
+        notify(`Failed to publish: ${error.message}`);
+        return;
+      }
+
+      // 4. Success cleanup
+      if (data) {
+        setNewPostTitle('');
+        setNewPostExcerpt('');
+        setNewPostContent('');
+        setNewPostImage('');
+        notify('Published new blog post successfully!');
+        loadAllAdminData();
+      }
+    } catch (err: any) {
+      console.error('Unexpected Error:', err);
+      notify(`Unexpected error: ${err.message}`);
+    } finally {
+      setIsPublishing(false);
+    }
   }
 
-  // CHANGED: Added confirmation before deleting a blog post
   async function deleteBlogPost(id: string) {
     if (!window.confirm('Are you sure you want to delete this blog post?')) return;
     await supabase.from('blog_posts').delete().eq('id', id);
@@ -589,8 +615,9 @@ export default function AdminDashboardPage() {
                 <textarea id="new-post-content" rows={5} required placeholder="Write your article here..." value={newPostContent} onChange={(e) => setNewPostContent(e.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-mono outline-none focus:border-indigo-500" />
               </div>
 
-              <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700">
-                <Plus className="h-4 w-4" /> Publish Article
+              {/* CHANGED: Added loading state to the publish button */}
+              <button type="submit" disabled={isPublishing} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-60">
+                <Plus className="h-4 w-4" /> {isPublishing ? 'Publishing...' : 'Publish Article'}
               </button>
             </form>
 
@@ -602,7 +629,6 @@ export default function AdminDashboardPage() {
                     <h4 className="text-sm font-extrabold text-slate-900">{post.title}</h4>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    {/* CHANGED: Fully functional Edit button */}
                     <button 
                       type="button" 
                       onClick={() => setEditingPost(post)} 
@@ -611,7 +637,6 @@ export default function AdminDashboardPage() {
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
-                    {/* CHANGED: Fully functional Delete button with confirmation */}
                     <button 
                       type="button" 
                       onClick={() => deleteBlogPost(post.id)} 
@@ -645,7 +670,6 @@ export default function AdminDashboardPage() {
                   <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
-                      // Note: Portfolio uploads use 'site-media'
                       const url = await uploadImageFile(f, 'site-media');
                       if (url) setNewProjectCover(url);
                     }} />
