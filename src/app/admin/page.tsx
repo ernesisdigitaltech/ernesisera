@@ -23,7 +23,7 @@ import {
   Italic,
   Heading,
   Link as LinkIcon,
-  Ticket, // <-- ADDED
+  Ticket,
 } from 'lucide-react';
 import {
   supabase,
@@ -215,11 +215,12 @@ export default function AdminDashboardPage() {
     router.push('/login');
   }
 
-  async function uploadImageFile(file: File): Promise<string | null> {
+  // CHANGED: Added bucket parameter to handle blog-media vs site-media
+  async function uploadImageFile(file: File, bucket: 'site-media' | 'blog-media' = 'site-media'): Promise<string | null> {
     const cleanName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-    const { error } = await supabase.storage.from('site-media').upload(cleanName, file, { upsert: true });
+    const { error } = await supabase.storage.from(bucket).upload(cleanName, file, { upsert: true });
     if (error) { notify(`Upload failed: ${error.message}`); return null; }
-    const { data } = supabase.storage.from('site-media').getPublicUrl(cleanName);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(cleanName);
     return data.publicUrl;
   }
 
@@ -305,7 +306,9 @@ export default function AdminDashboardPage() {
     loadAllAdminData();
   }
 
+  // CHANGED: Added confirmation before deleting a blog post
   async function deleteBlogPost(id: string) {
+    if (!window.confirm('Are you sure you want to delete this blog post?')) return;
     await supabase.from('blog_posts').delete().eq('id', id);
     setPosts((prev) => prev.filter((p) => p.id !== id));
     notify('Deleted blog post');
@@ -456,7 +459,6 @@ export default function AdminDashboardPage() {
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${t.status === 'unread' ? 'bg-rose-100 text-rose-700' : t.status === 'in_review' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>
                           {t.status.replace('_', ' ')}
                         </span>
-                        {/* ADDED: Referral Badge */}
                         {t.referral_code && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-extrabold text-indigo-700">
                             <Ticket className="h-3 w-3" /> {t.referral_code}
@@ -600,8 +602,24 @@ export default function AdminDashboardPage() {
                     <h4 className="text-sm font-extrabold text-slate-900">{post.title}</h4>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => setEditingPost(post)} title="Edit post" className="rounded-lg p-2 text-indigo-600 hover:bg-indigo-50"><Pencil className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => deleteBlogPost(post.id)} title="Delete post" className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button>
+                    {/* CHANGED: Fully functional Edit button */}
+                    <button 
+                      type="button" 
+                      onClick={() => setEditingPost(post)} 
+                      title="Edit post" 
+                      className="rounded-lg p-2 text-indigo-600 hover:bg-indigo-50 transition"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    {/* CHANGED: Fully functional Delete button with confirmation */}
+                    <button 
+                      type="button" 
+                      onClick={() => deleteBlogPost(post.id)} 
+                      title="Delete post" 
+                      className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 transition"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -627,7 +645,8 @@ export default function AdminDashboardPage() {
                   <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
-                      const url = await uploadImageFile(f);
+                      // Note: Portfolio uploads use 'site-media'
+                      const url = await uploadImageFile(f, 'site-media');
                       if (url) setNewProjectCover(url);
                     }} />
                 </label>

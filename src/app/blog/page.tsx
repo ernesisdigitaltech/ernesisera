@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Search, Calendar, Clock, ArrowRight } from 'lucide-react';
+import { Search, Clock, ArrowRight } from 'lucide-react';
 import { supabase, BlogPost } from '@/lib/supabase';
 import Pagination from '@/components/Pagination';
 
@@ -78,6 +78,7 @@ export default function BlogPage() {
           </p>
         </div>
 
+        {/* Search & Filter */}
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => (
@@ -114,6 +115,7 @@ export default function BlogPage() {
           </div>
         </div>
 
+        {/* Posts Grid */}
         {loading ? (
           <div className="mt-12 grid gap-7 md:grid-cols-3">
             {[1, 2, 3].map((n) => (
@@ -139,6 +141,7 @@ export default function BlogPage() {
                 transition={{ delay: idx * 0.05 }}
                 className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1.5 hover:shadow-xl"
               >
+                {/* CHANGED: Made image taller for more impact */}
                 <Link href={`/blog/${post.slug}`} className="overflow-hidden">
                   <img
                     src={
@@ -148,9 +151,11 @@ export default function BlogPage() {
                     alt={post.title}
                     loading="lazy"
                     decoding="async"
-                    className="h-48 w-full object-cover transition duration-300 group-hover:scale-105"
+                    className="h-56 w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 </Link>
+                
+                {/* CHANGED: Cleaned up card body with title + View More */}
                 <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
                     <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
@@ -162,26 +167,21 @@ export default function BlogPage() {
                         {post.read_time}
                       </span>
                     </div>
+                    
                     <Link href={`/blog/${post.slug}`}>
-                      <h2 className="mt-3 text-xl font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                      <h2 className="mt-3 text-xl font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2">
                         {post.title}
                       </h2>
                     </Link>
-                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">
-                      {post.excerpt}
-                    </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {new Date(post.created_at).toLocaleDateString()}
-                    </span>
+                  {/* CHANGED: View More link at the bottom */}
+                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="inline-flex items-center gap-1 font-bold text-indigo-600 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-700"
                     >
-                      Read <ArrowRight className="h-3.5 w-3.5" />
+                      View More <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Link>
                   </div>
                 </div>
