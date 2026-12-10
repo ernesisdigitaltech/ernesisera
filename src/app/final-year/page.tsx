@@ -101,7 +101,7 @@ export default function FinalYearPage() {
                   <ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-600" />
                   <p className="text-sm text-slate-700 font-medium">
                     <strong className="text-slate-900 block mb-1">Confidential</strong>
-                    Your details are private. I deliver high-quality, plagiarism-free work.
+                    Your details are private. We deliver high-quality, plagiarism-free work.
                   </p>
                 </div>
               </div>
