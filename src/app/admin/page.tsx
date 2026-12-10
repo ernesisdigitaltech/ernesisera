@@ -287,7 +287,6 @@ export default function AdminDashboardPage() {
   async function createBlogPost(e: React.FormEvent) {
     e.preventDefault();
     
-    // 1. Validate all required fields before touching the DB
     if (!newPostImage.trim()) return notify('Please upload a hero image first.');
     if (!newPostTitle.trim()) return notify('Please enter a post title.');
     if (!newPostExcerpt.trim()) return notify('Please enter a short excerpt.');
@@ -297,7 +296,6 @@ export default function AdminDashboardPage() {
     try {
       const slug = newPostTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
       
-      // 2. Insert and explicitly select the row to confirm it worked
       const { data, error } = await supabase.from('blog_posts').insert([{
         slug: `${slug}-${Date.now().toString().slice(-4)}`,
         title: newPostTitle.trim(),
@@ -309,14 +307,13 @@ export default function AdminDashboardPage() {
         published: true,
       }]).select();
 
-      // 3. Handle explicit DB errors
       if (error) {
-        console.error('Supabase Insert Error:', error);
-        notify(`Failed to publish: ${error.message}`);
+        // CHANGED: Using window.alert so you can see the exact error on mobile
+        window.alert(`DATABASE ERROR: ${error.message}\nCode: ${error.code}\nDetails: ${error.details}`);
+        notify(`Failed to publish. Check the alert popup.`);
         return;
       }
 
-      // 4. Success cleanup
       if (data) {
         setNewPostTitle('');
         setNewPostExcerpt('');
@@ -326,8 +323,7 @@ export default function AdminDashboardPage() {
         loadAllAdminData();
       }
     } catch (err: any) {
-      console.error('Unexpected Error:', err);
-      notify(`Unexpected error: ${err.message}`);
+      window.alert(`UNEXPECTED ERROR: ${err.message}`);
     } finally {
       setIsPublishing(false);
     }
