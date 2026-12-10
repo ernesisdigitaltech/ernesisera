@@ -8,7 +8,8 @@ import { useCurrency } from '@/context/CurrencyContext';
 export default function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      {/* ADDED: pb-28 on mobile to clear the bottom nav and WhatsApp button */}
+      <div className="mx-auto max-w-7xl px-4 pt-14 pb-28 sm:px-6 md:pb-14 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           {/* Brand & CAC */}
           <div className="md:col-span-2">
@@ -95,11 +96,13 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} Ernesisera · Ernesis Digital Tech. All rights reserved.</p>
+        {/* CHANGED: Stacked on mobile, row on desktop */}
+        <div className="mt-12 flex flex-col items-center gap-4 border-t border-slate-800/80 pt-6 text-xs text-slate-500 md:flex-row md:justify-between">
+          <p className="text-center md:text-left">
+            © {new Date().getFullYear()} Ernesisera · Ernesis Digital Tech. All rights reserved.
+          </p>
           
-          {/* ADDED: Legal Links */}
-          <div className="flex gap-4">
+          <div className="flex gap-6">
             <Link href="/privacy" className="hover:text-white transition">
               Privacy Policy
             </Link>

@@ -16,11 +16,6 @@ const FAQ_ITEMS: FaqItem[] = [
       'To make things easier for your cash flow, we split the project cost. You pay 50% as a deposit to kick off development, and the final 50% is only due when you review the finished project and approve it for launch.',
   },
   {
-    question: 'How do I know you won\'t disappear after I pay?',
-    answer:
-      'Transparency is our biggest selling point. Every client gets access to our exclusive Live Project Tracker. You will receive a private link where you can see exactly what stage your project is in, view the live staging site, and see real-time progress updates.',
-  },
-  {
     question: 'What is included in the ₦99,000 Business Starter tier?',
     answer:
       'It is perfect for freelancers and local vendors. You get a fast, single-page responsive website with WhatsApp integration, a contact form, and basic SEO. Plus, we bundle a free 1-year .com.ng domain and fast hosting so you don\'t have to buy them separately.',
